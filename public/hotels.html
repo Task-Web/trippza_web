@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trippza - Hotel Search</title>
+<link rel="stylesheet" href="/css/search.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+.hotel-card{background:#fff;border-radius:8px;border:1px solid #eee;margin-bottom:10px;padding:20px;display:flex;gap:16px;transition:box-shadow .2s;}
+.hotel-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.08);}
+.hotel-img{width:200px;height:140px;border-radius:8px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:48px;flex-shrink:0;}
+.hotel-info{flex:1;}
+.hotel-name{font-size:18px;font-weight:700;margin-bottom:4px;}
+.hotel-stars{color:#f59e0b;margin-bottom:6px;font-size:14px;}
+.hotel-rating{display:inline-flex;align-items:center;gap:4px;background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;margin-bottom:6px;}
+.hotel-city{font-size:13px;color:#888;margin-bottom:8px;}
+.hotel-avail{font-size:12px;color:#ef4444;}
+.hotel-price-col{text-align:right;min-width:120px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;}
+.hotel-price{font-size:22px;font-weight:700;color:#2563eb;}
+.hotel-per{font-size:11px;color:#888;}
+.hotel-book-btn{background:#2563eb;color:#fff;border:none;padding:10px 24px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px;}
+.hotel-book-btn:hover{background:#1d4ed8;}
+.hotel-book-btn:disabled{background:#ddd;color:#999;cursor:not-allowed;}
+.nights-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.nights-input{width:60px;border:1px solid #ddd;border-radius:4px;padding:6px 8px;font-size:14px;text-align:center;}
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="/" class="nav-logo">Trippza</a>
+  <div class="nav-links">
+    <a href="/hotels.html" class="active">Hotels & Homes</a>
+    <a href="/flights.html">Flights</a>
+    <a href="/search.html?from=shanghai&to=beijing&date=2026-03-25">Trains</a>
+    <a href="/cars.html">Car services</a>
+  </div>
+  <div class="nav-right">
+    <span><i class="fas fa-mobile-alt"></i> App</span>
+    <span>$ USD</span>
+    <span>Customer support</span>
+    <div class="nav-avatar"><i class="fas fa-user-circle"></i></div>
+  </div>
+</nav>
+
+<div class="search-bar">
+  <div class="search-fields">
+    <div class="field" style="flex:2"><label>Destination</label><select id="hotel-city"></select></div>
+    <div class="field"><label>Check-in</label><input type="date" id="checkin" value="2026-03-25"></div>
+    <div class="field"><label>Check-out</label><input type="date" id="checkout" value="2026-03-26"></div>
+    <div class="field"><label>Rooms & Guests</label>
+      <select><option>1 Room, 2 Adults</option><option>1 Room, 1 Adult</option><option>2 Rooms, 4 Adults</option></select>
+    </div>
+    <button class="search-btn" onclick="searchHotels()"><i class="fas fa-search"></i> Search</button>
+  </div>
+</div>
+
+<div class="results-layout" style="max-width:960px">
+  <div class="results-main" style="flex:1">
+    <div class="sort-tabs">
+      <button class="sort-btn active">Recommended</button>
+      <button class="sort-btn">Price (Low to High)</button>
+      <button class="sort-btn">Rating</button>
+    </div>
+    <div id="results-list"></div>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+
+async function init() {
+  const res = await fetch('/api/hotels');
+  const data = await res.json();
+  const sel = document.getElementById('hotel-city');
+  data.cities.forEach(c => { sel.innerHTML += `<option value="${c}">${c}</option>`; });
+  if (params.get('city')) sel.value = params.get('city');
+  if (params.get('checkin')) document.getElementById('checkin').value = params.get('checkin');
+  if (params.get('checkout')) document.getElementById('checkout').value = params.get('checkout');
+  searchHotels();
+}
+
+async function searchHotels() {
+  const city = document.getElementById('hotel-city').value;
+  const checkin = document.getElementById('checkin').value;
+  const checkout = document.getElementById('checkout').value;
+  const res = await fetch(`/api/hotels/search?city=${city}&checkin=${checkin}&checkout=${checkout}`);
+  const data = await res.json();
+  renderHotels(data.hotels);
+}
+
+function renderHotels(hotels) {
+  const list = document.getElementById('results-list');
+  list.innerHTML = '';
+  if (!hotels || hotels.length === 0) {
+    list.innerHTML = '<div class="no-results"><i class="fas fa-hotel"></i> No hotels found in this city.</div>';
+    return;
+  }
+  const icons = ['🏨','🏩','🏛️','🏢','🏠'];
+  hotels.forEach((h, i) => {
+    const avail = h.available > 0;
+    const div = document.createElement('div');
+    div.className = 'hotel-card';
+    div.innerHTML = `
+      <div class="hotel-img">${icons[i % icons.length]}</div>
+      <div class="hotel-info">
+        <div class="hotel-name">${h.name}</div>
+        <div class="hotel-stars">${'★'.repeat(h.stars)}${'☆'.repeat(5-h.stars)}</div>
+        <span class="hotel-rating">${h.rating} <i class="fas fa-thumbs-up"></i></span>
+        <div class="hotel-city"><i class="fas fa-map-marker-alt"></i> ${h.city}</div>
+        ${avail ? `<div class="hotel-avail">${h.available} rooms left</div>` : '<div class="hotel-avail">No rooms available</div>'}
+        <div class="nights-row"><label>Nights:</label><input type="number" class="nights-input" value="1" min="1" max="30" id="nights-${h.id}"></div>
+      </div>
+      <div class="hotel-price-col">
+        <div class="hotel-price">$${h.price}</div>
+        <div class="hotel-per">per night</div>
+        ${avail ? `<button class="hotel-book-btn" onclick="bookHotel('${h.id}')">Book Now</button>` : '<button class="hotel-book-btn" disabled>Sold Out</button>'}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+async function bookHotel(hotelId) {
+  const nightsEl = document.getElementById('nights-' + hotelId);
+  const nights = nightsEl ? parseInt(nightsEl.value) || 1 : 1;
+  const res = await fetch('/api/book', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      bookingType: 'hotel',
+      hotelId,
+      nights,
+      date: document.getElementById('checkin').value,
+      contact: { name: 'James Arthur Miller' }
+    })
+  });
+  const data = await res.json();
+  if (data.success) {
+    window.location.href = `/payment.html?bookingId=${data.booking.id}`;
+  } else {
+    alert('Booking failed: ' + (data.error || 'Unknown error'));
+  }
+}
+
+init();
+</script>
+</body>
+</html>

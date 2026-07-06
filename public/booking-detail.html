@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trippza - Booking Detail</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f5f5;color:#333;}
+a{text-decoration:none;color:inherit;}
+.top-nav{background:#2563eb;display:flex;align-items:center;padding:0 24px;height:48px;color:#fff;position:sticky;top:0;z-index:100;}
+.nav-logo{font-size:22px;font-weight:bold;color:#fff;margin-right:24px;}
+.nav-links{display:flex;gap:16px;font-size:13px;flex:1;}
+.nav-links a{color:rgba(255,255,255,.8);padding:14px 0;border-bottom:2px solid transparent;}
+.nav-links a:hover,.nav-links a.active{color:#fff;border-bottom-color:#fff;}
+.nav-right{display:flex;align-items:center;gap:16px;font-size:13px;color:rgba(255,255,255,.8);}
+.nav-avatar{font-size:24px;cursor:pointer;}
+
+.page-wrap{max-width:1100px;margin:24px auto;padding:0 24px;display:flex;gap:20px;align-items:flex-start;}
+.main-col{flex:1;min-width:0;}
+.side-col{width:300px;flex-shrink:0;}
+
+/* Status banner */
+.status-banner{border-radius:10px;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.status-banner.pending{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#fff;}
+.status-banner.paid{background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;}
+.status-banner.expired{background:#ef4444;color:#fff;}
+.status-banner.refunded{background:#9ca3af;color:#fff;}
+.sb-text h3{font-size:18px;font-weight:700;}
+.sb-text p{font-size:12px;opacity:.9;margin-top:2px;}
+.sb-btn{background:rgba(255,255,255,.95);color:#1e293b;border:none;padding:8px 20px;border-radius:5px;font-size:13px;font-weight:600;cursor:pointer;}
+.sb-btn:hover{background:#fff;}
+
+/* Main card */
+.detail-card{background:#fff;border-radius:10px;border:1px solid #eee;padding:24px;margin-bottom:16px;}
+
+/* Route header */
+.route-header{margin-bottom:16px;}
+.route-header h2{font-size:16px;font-weight:700;color:#1e293b;margin-bottom:4px;}
+.route-header .meta{font-size:12px;color:#888;display:flex;gap:12px;}
+
+/* Timeline */
+.tl-wrap{position:relative;padding:0 0 0 40px;}
+.tl-stop{display:flex;align-items:flex-start;gap:12px;position:relative;padding-bottom:10px;}
+.tl-stop:not(:last-child)::before{content:'';position:absolute;left:-26px;top:18px;width:2px;height:calc(100% - 6px);background:#e2e8f0;}
+.tl-dot{width:12px;height:12px;border-radius:50%;border:2px solid #93c5fd;background:#fff;position:absolute;left:-32px;top:6px;z-index:1;}
+.tl-stop.main .tl-dot{background:#2563eb;border-color:#2563eb;}
+.tl-time{font-size:16px;font-weight:700;color:#1e293b;min-width:50px;}
+.tl-info{flex:1;}
+.tl-station-name{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.tl-station-name i{color:#2563eb;font-size:10px;}
+.tl-station-zh{font-size:12px;color:#888;}
+.tl-detail-row{font-size:12px;color:#888;margin-top:4px;line-height:1.6;}
+.tl-detail-row span{margin-right:16px;}
+
+/* View stops toggle */
+.view-stops-link{color:#2563eb;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-top:6px;}
+.view-stops-link:hover{text-decoration:underline;}
+.stops-list{display:none;margin-top:8px;padding:8px 0 0 0;}
+.stops-list.open{display:block;}
+.stop-item{display:flex;align-items:center;gap:10px;padding:3px 0;font-size:12px;color:#666;}
+.stop-item .st-time{min-width:40px;font-weight:500;color:#1e293b;}
+.stop-item .st-name{flex:1;}
+.stop-item .st-arr-dep{font-size:10px;color:#aaa;}
+
+/* Passenger row in card */
+.pax-inline{font-size:13px;color:#555;margin-top:10px;padding-top:10px;border-top:1px solid #f0f0f0;}
+.pax-inline span{margin-right:16px;}
+
+/* Promo banner */
+.promo-banner{background:#fff;border-radius:10px;border:1px solid #eee;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.promo-left{display:flex;align-items:center;gap:10px;}
+.promo-icon{width:32px;height:32px;background:#fef3c7;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.promo-text{font-size:13px;font-weight:600;color:#1e293b;}
+.promo-sub{font-size:11px;color:#888;}
+.promo-book{background:#2563eb;color:#fff;border:none;padding:6px 16px;border-radius:4px;font-size:12px;cursor:pointer;}
+
+/* Sidebar card */
+.side-card{background:#fff;border-radius:10px;border:1px solid #eee;padding:20px;margin-bottom:16px;}
+.side-card h3{font-size:14px;font-weight:700;margin-bottom:12px;color:#1e293b;}
+.side-total{font-size:22px;font-weight:700;color:#2563eb;}
+.side-total .currency{font-size:12px;color:#888;font-weight:400;}
+.side-meta{font-size:11px;color:#aaa;margin-top:2px;}
+.side-row{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:13px;color:#555;border-bottom:1px solid #f5f5f5;}
+.side-row i{color:#888;width:16px;text-align:center;}
+.side-row:last-child{border-bottom:none;}
+.side-link{color:#2563eb;font-size:13px;display:flex;align-items:center;justify-content:space-between;padding:8px 0;cursor:pointer;}
+.side-link:hover{text-decoration:underline;}
+
+/* Manage booking */
+.manage-btn{display:block;width:100%;padding:10px;border:1px solid #ef4444;color:#ef4444;background:#fff;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;text-align:center;}
+.manage-btn:hover{background:#fef2f2;}
+.manage-btn.primary{background:#2563eb;color:#fff;border-color:#2563eb;}
+.manage-btn.primary:hover{background:#1d4ed8;}
+.manage-actions{display:flex;flex-direction:column;gap:8px;}
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="/" class="nav-logo">Trippza</a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/search.html?from=shanghai&to=beijing">Trains</a>
+    <a href="/bookings.html" class="active">My Bookings</a>
+  </div>
+  <div class="nav-right">
+    <span>Customer support</span>
+    <a href="/bookings.html" style="color:#fff;"><div class="nav-avatar"><i class="fas fa-user-circle"></i></div></a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="main-col" id="main-col">
+    <div style="text-align:center;padding:40px;color:#888;"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
+  </div>
+  <div class="side-col" id="side-col"></div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const bookingId = params.get('id');
+
+function fmtDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
+}
+
+function calcDuration(dep, arr) {
+  if (!dep || !arr) return '';
+  const [dh,dm] = dep.split(':').map(Number);
+  const [ah,am] = arr.split(':').map(Number);
+  let min = (ah*60+am)-(dh*60+dm);
+  if (min < 0) min += 1440;
+  return `${Math.floor(min/60)}h ${min%60}m`;
+}
+
+function randomGate() {
+  const letters = 'ABCDEF';
+  return letters[Math.floor(Math.random()*letters.length)] + (Math.floor(Math.random()*20)+1);
+}
+
+async function loadDetail() {
+  if (!bookingId) {
+    document.getElementById('main-col').innerHTML = '<p style="text-align:center;padding:40px;color:#888;">No booking ID provided.</p>';
+    return;
+  }
+
+  const res = await fetch('/api/bookings?status=all');
+  const bookings = await res.json();
+  const b = bookings.find(x => x.id === bookingId);
+
+  if (!b) {
+    document.getElementById('main-col').innerHTML = '<p style="text-align:center;padding:40px;color:#888;">Booking not found.</p>';
+    return;
+  }
+
+  let trainStops = [];
+  if (b.trainId) {
+    try {
+      const tRes = await fetch(`/api/trains/${b.trainId}`);
+      const tData = await tRes.json();
+      trainStops = tData.stops || [];
+    } catch(e) {}
+  }
+
+  const statusKey = b.status === 'pending_payment' ? 'pending' : b.status;
+  const paxCount = b.passengers ? b.passengers.length : 1;
+  const duration = calcDuration(b.depart, b.arrive);
+  const gate = 'Ticket gate ' + randomGate();
+  let bannerLabel = '';
+  let bannerSub = '';
+  let bannerBtn = '';
+  if (b.status === 'pending_payment') {
+    bannerLabel = `To be paid: $${(b.totalPrice||0).toFixed(2)}`;
+    bannerSub = 'If unpaid, this booking will be canceled';
+    bannerBtn = `<button class="sb-btn" onclick="window.location.href='/payment.html?bookingId=${b.id}'">Pay now</button>`;
+  } else if (b.status === 'paid') {
+    bannerLabel = `Paid: $${(b.totalPrice||0).toFixed(2)}`;
+    bannerSub = 'Your booking is confirmed';
+  } else if (b.status === 'expired') {
+    bannerLabel = 'Booking Expired';
+    bannerSub = 'The seat reservation has been released';
+  } else if (b.status === 'refunded') {
+    bannerLabel = 'Refunded';
+    bannerSub = 'This booking has been refunded';
+  }
+  let main = `
+    <div class="status-banner ${statusKey}">
+      <div class="sb-text"><h3>${bannerLabel}</h3><p>${bannerSub}</p></div>
+      ${bannerBtn}
+    </div>
+
+    <div class="detail-card">
+      <div class="route-header">
+        <h2>${b.from || ''} → ${b.to || ''}</h2>
+        <div class="meta">
+          <span><i class="far fa-calendar"></i> ${fmtDate(b.date)}</span>
+          <span>|</span>
+          <span>${duration}</span>
+        </div>
+      </div>
+
+      <div class="tl-wrap">
+        <div class="tl-stop main">
+          <span class="tl-dot"></span>
+          <span class="tl-time">${b.depart || '--'}</span>
+          <div class="tl-info">
+            <div class="tl-station-name">${b.from || ''} <i class="fas fa-map-marker-alt"></i></div>
+            <div class="tl-detail-row">
+              <span>Train number: ${b.trainNumber || ''}</span><br>
+              <span>${gate} <i class="fas fa-info-circle" style="font-size:10px;color:#aaa;"></i></span><br>
+              <span style="color:#888;font-size:11px;">The ticket gate may change. Please check for updates.</span>
+            </div>
+            <div class="view-stops-link" onclick="toggleStops()">View stops <i class="fas fa-chevron-right" id="stops-chevron" style="font-size:10px;"></i></div>
+            <div class="stops-list" id="stops-list">
+              ${trainStops.map((s, i) => {
+                const isFirst = i === 0;
+                const isLast = i === trainStops.length - 1;
+                return `<div class="stop-item">
+                  <span class="st-time">${s.arrive || s.depart || '--'}</span>
+                  <span class="st-name">${s.stationName}${s.isMainStation ? ' <i class="fas fa-map-marker-alt" style="font-size:9px;color:#2563eb;"></i>' : ''}</span>
+                  ${s.arrive && s.depart ? `<span class="st-arr-dep">arr ${s.arrive} / dep ${s.depart}</span>` : ''}
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-stop main">
+          <span class="tl-dot"></span>
+          <span class="tl-time">${b.arrive || '--'}</span>
+          <div class="tl-info">
+            <div class="tl-station-name">${b.to || ''} <i class="fas fa-map-marker-alt"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pax-inline">
+        ${(b.passengers || []).map(p => `<span>${(p.firstName + ' ' + (p.lastName||'')).trim()} · Adult</span>`).join('')}
+      </div>
+    </div>
+
+    <div class="promo-banner">
+      <div class="promo-left">
+        <div class="promo-icon">🏷️</div>
+        <div>
+          <div class="promo-text">Up to 33% Off</div>
+          <div class="promo-sub">Train rider exclusive offer</div>
+        </div>
+      </div>
+      <button class="promo-book" onclick="window.location.href='/search.html?from=shanghai&to=beijing'">Book</button>
+    </div>
+  `;
+  let side = `
+    <div class="side-card">
+      <h3>Total payment amount</h3>
+      <div class="side-total">$${(b.totalPrice||0).toFixed(2)} <span class="currency">USD</span></div>
+      <div class="side-meta">Booking no: ${b.id}</div>
+      <div style="margin-top:12px;">
+        <div class="side-row"><i class="fas fa-user"></i> ${paxCount} adult${paxCount > 1 ? 's' : ''}</div>
+        <div class="side-row"><i class="fas fa-envelope"></i> ${b.passengers && b.passengers[0] ? (b.passengers[0].email || '***@***.com') : '***@***.com'}</div>
+        <div class="side-row"><i class="fas fa-phone"></i> ${b.passengers && b.passengers[0] ? (b.passengers[0].phone || '+86 ***') : '+86 ***'}</div>
+        <div class="side-link"><span><i class="fas fa-exchange-alt"></i> Change and refund policy</span> <i class="fas fa-chevron-right" style="font-size:10px;"></i></div>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <h3>Manage booking</h3>
+      <div class="manage-actions">
+  `;
+  if (b.status === 'pending_payment') {
+    side += `<button class="manage-btn primary" onclick="window.location.href='/payment.html?bookingId=${b.id}'">Pay Now</button>`;
+    side += `<button class="manage-btn" onclick="cancelBooking('${b.id}')">Cancel booking</button>`;
+  } else if (b.status === 'paid') {
+    side += `<button class="manage-btn" onclick="refundBooking('${b.id}')">Cancel booking</button>`;
+  }
+  side += `</div></div>`;
+
+  document.getElementById('main-col').innerHTML = main;
+  document.getElementById('side-col').innerHTML = side;
+}
+
+function toggleStops() {
+  const list = document.getElementById('stops-list');
+  const chevron = document.getElementById('stops-chevron');
+  list.classList.toggle('open');
+  chevron.style.transform = list.classList.contains('open') ? 'rotate(90deg)' : '';
+}
+
+async function cancelBooking(id) {
+  if (!confirm('Cancel this booking?')) return;
+  await fetch('/api/refund', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ bookingId: id }) });
+  loadDetail();
+}
+
+async function refundBooking(id) {
+  if (!confirm('Request a refund?')) return;
+  await fetch('/api/refund', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ bookingId: id }) });
+  loadDetail();
+}
+
+loadDetail();
+</script>
+</body>
+</html>

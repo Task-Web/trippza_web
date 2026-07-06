@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trippza - Train Search Results</title>
+<link rel="stylesheet" href="/css/search.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<!-- Top Nav -->
+<nav class="top-nav">
+  <a href="/" class="nav-logo">Trippza</a>
+  <div class="nav-links">
+    <a href="/">Hotels & Homes</a>
+    <a href="/flights.html">Flights</a>
+    <a href="/" class="active">Trains</a>
+    <a href="/cars.html">Car services</a>
+    <a href="#">Attractions & Tours</a>
+    <a href="#">Flight + Hotel</a>
+    <a href="#">Cruises</a>
+    <a href="#">Insurance</a>
+    <a href="#">Private Tours</a>
+    <a href="#">Group Tours</a>
+    <a href="#">Gift Cards</a>
+    <span class="nav-more">...</span>
+  </div>
+  <div class="nav-right">
+    <span><i class="fas fa-mobile-alt"></i> App</span>
+    <span>$ USD</span>
+    <span>Customer support</span>
+    <a href="/bookings.html" style="color:#fff;"><div class="nav-avatar"><i class="fas fa-user-circle"></i></div></a>
+  </div>
+</nav>
+
+<!-- Search Bar -->
+<div class="search-bar">
+  <div class="search-fields">
+    <div class="field city-field">
+      <label>From</label>
+      <input type="hidden" id="from-station-val">
+      <div class="city-input" id="from-station" onclick="openCityPicker('from')">
+        <span class="city-display" id="from-city-text">Select city</span>
+      </div>
+    </div>
+    <button class="swap-btn" onclick="swapStations()"><i class="fas fa-exchange-alt"></i></button>
+    <div class="field city-field">
+      <label>To</label>
+      <input type="hidden" id="to-station-val">
+      <div class="city-input" id="to-station" onclick="openCityPicker('to')">
+        <span class="city-display" id="to-city-text">Select city</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Departure date</label>
+      <input type="text" id="depart-date" readonly style="cursor:pointer;">
+      <input type="hidden" id="depart-date-val">
+    </div>
+    <div class="field" style="position:relative;">
+      <label>Return date</label>
+      <input type="text" id="return-date" readonly placeholder="Optional" style="cursor:pointer;padding-right:28px;">
+      <input type="hidden" id="return-date-val">
+      <span id="clear-return-btn" onclick="clearReturnDate()" title="Remove return date" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);cursor:pointer;color:#888;font-size:14px;padding:2px 4px;">&#x2715;</span>
+    </div>
+    <button class="search-btn" onclick="doSearch()"><i class="fas fa-search"></i> Search</button>
+  </div>
+</div>
+
+<!-- Date Strip -->
+<div class="date-strip">
+  <button class="date-nav" onclick="shiftDates(-7)"><i class="fas fa-chevron-left"></i></button>
+  <div class="date-items" id="date-items"></div>
+  <button class="date-nav" onclick="shiftDates(7)"><i class="fas fa-chevron-right"></i></button>
+</div>
+
+<!-- Main Body -->
+<div class="results-layout">
+  <!-- Left Sidebar Filters (populated dynamically) -->
+  <aside class="filters-sidebar">
+    <div class="filter-group" id="filter-departure">
+      <h4>Departure station</h4>
+      <!-- populated by JS -->
+    </div>
+    <div class="filter-group" id="filter-arrival">
+      <h4>Arrival station</h4>
+      <!-- populated by JS -->
+    </div>
+    <div class="filter-group" id="filter-time">
+      <h4>Departure time</h4>
+      <label><input type="checkbox" data-filter="time" data-slot="00-06"> 00:00 - 06:00</label>
+      <label><input type="checkbox" data-filter="time" data-slot="06-12"> 06:00 - 12:00</label>
+      <label><input type="checkbox" data-filter="time" data-slot="12-18"> 12:00 - 18:00</label>
+      <label><input type="checkbox" data-filter="time" data-slot="18-24"> 18:00 - 24:00</label>
+    </div>
+    <div class="filter-group" id="filter-seat">
+      <h4>Seat type</h4>
+      <label><input type="checkbox" data-filter="seat" data-type="second_class"> 2nd Class</label>
+      <label><input type="checkbox" data-filter="seat" data-type="first_class"> 1st Class</label>
+      <label><input type="checkbox" data-filter="seat" data-type="premium_first"> Premium First-class</label>
+      <label><input type="checkbox" data-filter="seat" data-type="business_class"> Business class</label>
+      <label><input type="checkbox" data-filter="seat" data-type="standing"> Standing</label>
+    </div>
+    <div class="why-book">
+      <h4>Why book with Trippza?</h4>
+      <div class="why-item"><i class="fas fa-clock"></i><div><strong>24/7 ticketing</strong><p>Tickets issued quickly, no verification required</p></div></div>
+      <div class="why-item"><i class="fas fa-chair"></i><div><strong>Free seat selection</strong><p>Book your seats in advance for a comfortable journey</p></div></div>
+      <div class="why-item"><i class="fas fa-calendar-check"></i><div><strong>Reserve tickets 60 days in advance</strong><p>You can reserve tickets in advance and cancel them so paid further</p></div></div>
+      <div class="why-item"><i class="fas fa-ticket-alt"></i><div><strong>No need to collect paper tickets</strong><p>Travel with your ID, saving time and effort</p></div></div>
+    </div>
+  </aside>
+
+  <!-- Train Results -->
+  <div class="results-main" id="results-main">
+    <!-- Sort Tabs -->
+    <div class="sort-tabs">
+      <button class="sort-btn active" data-sort="recommended">High-speed trains only</button>
+      <button class="sort-btn" data-sort="earliest">Earliest</button>
+      <button class="sort-btn" data-sort="fastest">Fastest</button>
+    </div>
+
+    <!-- Single-direction layout -->
+    <div id="single-col-wrap">
+      <div id="results-list"></div>
+    </div>
+
+    <!-- Two-column layout for round-trip (hidden by default) -->
+    <div id="two-col-wrap" style="display:none;">
+      <div class="rt-col">
+        <div class="rt-col-header">
+          <span class="rt-dir-label">Outbound</span>
+          <span class="rt-date-label" id="rt-outbound-date"></span>
+        </div>
+        <div id="results-outbound"></div>
+      </div>
+      <div class="rt-col">
+        <div class="rt-col-header">
+          <span class="rt-dir-label">Return</span>
+          <span class="rt-date-label" id="rt-return-date"></span>
+        </div>
+        <div id="results-return"></div>
+      </div>
+    </div>
+
+    <div class="loading-indicator" id="loading" style="display:none;">
+      <i class="fas fa-spinner fa-spin"></i> Loading trains...
+    </div>
+  </div>
+</div>
+
+<!-- City Picker Overlay -->
+<div class="city-picker-overlay" id="city-picker-overlay" style="display:none;" onclick="closeCityPicker(event)">
+  <div class="city-picker-panel" onclick="event.stopPropagation()">
+    <div class="cp-header">
+      <input type="text" class="cp-search" id="cp-search" placeholder="Search city name..." oninput="filterCityList()">
+      <button class="cp-close" onclick="closeCityPicker()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="cp-alpha-bar" id="cp-alpha-bar"></div>
+    <div class="cp-body" id="cp-body"></div>
+  </div>
+</div>
+
+<!-- No template needed - seat details rendered inline by JS -->
+
+<script>
+const params = new URLSearchParams(window.location.search);
+let currentFrom = params.get('from') || '';
+let currentTo = params.get('to') || '';
+let currentDate = params.get('date') || '';
+let cities = {};
+let currentTicketVersion = null;
+let allTrains = []; // raw results for filtering
+let lastSearchData = null;
+let activeFilters = {
+  departStations: new Set(), // station names checked
+  arriveStations: new Set(),
+  timeSlots: new Set(),      // e.g. "00-06", "06-12", "12-18", "18-24"
+  seatTypes: new Set()       // e.g. "second_class", "first_class", "business_class"
+};
+
+let returnDate = params.get('return') || params.get('returnDate') || '';
+let returnTrains = [];
+
+function fmtDate(iso) { if (!iso) return ''; const [y,m,d]=iso.split('-'); return `${y} / ${m} / ${d}`; }
+function fmtDateShort(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T00:00:00');
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
+}
+function setDepartDate(iso) {
+  currentDate = iso;
+  document.getElementById('depart-date').value = fmtDate(iso);
+  document.getElementById('depart-date-val').value = iso;
+}
+function setReturnDate(iso) {
+  returnDate = iso;
+  const el = document.getElementById('return-date');
+  const hid = document.getElementById('return-date-val');
+  const clearBtn = document.getElementById('clear-return-btn');
+  if (iso) {
+    el.value = fmtDate(iso);
+    el.placeholder = '';
+    hid.value = iso;
+    if (clearBtn) clearBtn.style.display = 'inline';
+  } else {
+    el.value = '';
+    el.placeholder = 'Optional';
+    hid.value = '';
+    if (clearBtn) clearBtn.style.display = 'none';
+  }
+  updateReturnLayout();
+}
+
+function clearReturnDate() {
+  setReturnDate('');
+  returnTrains = [];
+  selectedOutbound = null;
+  selectedReturn = null;
+  const bar = document.getElementById('rt-proceed-bar');
+  if (bar) bar.remove();
+  renderResults(lastSearchData || { trains: allTrains });
+}
+const CAL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CAL_DOWS = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+let calPopup = null;
+let calState = { year: 2026, month: 2 }; // 0-indexed month
+let calTarget = null; // 'depart' | 'return'
+
+function openCalendar(target, anchorEl) {
+  calTarget = target;
+  const iso = target === 'depart' ? currentDate : (returnDate || currentDate);
+  if (iso) {
+    const [y, m] = iso.split('-').map(Number);
+    calState = { year: y, month: m - 1 };
+  }
+  if (!calPopup) {
+    calPopup = document.createElement('div');
+    calPopup.className = 'cal-popup';
+    document.body.appendChild(calPopup);
+  }
+  renderCalendar();
+  const rect = anchorEl.getBoundingClientRect();
+  calPopup.style.top = (rect.bottom + 4 + window.scrollY) + 'px';
+  calPopup.style.left = Math.min(rect.left, window.innerWidth - 296) + 'px';
+  calPopup.style.display = 'block';
+}
+
+function renderCalendar() {
+  const { year, month } = calState;
+  const selectedIso = calTarget === 'depart' ? currentDate : returnDate;
+  const today = new Date().toISOString().split('T')[0];
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  let daysHtml = '';
+  for (let i = 0; i < firstDay; i++) daysHtml += '<div class="cal-day cal-empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${year}-${String(month + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cls = [
+      'cal-day',
+      iso === today ? 'cal-today' : '',
+      iso === selectedIso ? 'cal-selected' : ''
+    ].filter(Boolean).join(' ');
+    daysHtml += `<div class="${cls}" onclick="calPickDay('${iso}')">${d}</div>`;
+  }
+  const canClear = calTarget === 'return';
+  calPopup.innerHTML = `
+    <div class="cal-header">
+      <button class="cal-nav" onclick="calShiftMonth(-1)">&#8249;</button>
+      <span class="cal-title">${CAL_MONTHS[month]} ${year}</span>
+      <button class="cal-nav" onclick="calShiftMonth(1)">&#8250;</button>
+    </div>
+    <div class="cal-dow">${CAL_DOWS.map(d=>`<div>${d}</div>`).join('')}</div>
+    <div class="cal-days">${daysHtml}</div>
+    <div class="cal-footer">
+      ${canClear ? '<button class="cal-clear-btn" onclick="calClear()">Clear</button>' : ''}
+      <button class="cal-done-btn" onclick="closeCalendar()">Done</button>
+    </div>`;
+}
+
+function calShiftMonth(dir) {
+  calState.month += dir;
+  if (calState.month < 0) { calState.month = 11; calState.year--; }
+  if (calState.month > 11) { calState.month = 0; calState.year++; }
+  renderCalendar();
+}
+
+function calPickDay(iso) {
+  if (calTarget === 'depart') {
+    setDepartDate(iso);
+    populateDates();
+    if (currentFrom && currentTo) doSearch();
+    closeCalendar();
+  } else {
+    setReturnDate(iso);
+    if (currentFrom && currentTo && currentDate) doReturnSearch();
+    closeCalendar();
+  }
+}
+
+function calClear() {
+  if (calTarget === 'return') clearReturnDate();
+  closeCalendar();
+}
+
+function closeCalendar() {
+  if (calPopup) calPopup.style.display = 'none';
+}
+
+document.addEventListener('click', e => {
+  if (calPopup && calPopup.style.display !== 'none') {
+    if (!calPopup.contains(e.target) &&
+        e.target.id !== 'depart-date' && e.target.id !== 'return-date') {
+      closeCalendar();
+    }
+  }
+}, true);
+
+function initSearchDatePicker() {
+  document.getElementById('depart-date').addEventListener('click', function(e) {
+    e.stopPropagation();
+    openCalendar('depart', this);
+  });
+  document.getElementById('return-date').addEventListener('click', function(e) {
+    e.stopPropagation();
+    openCalendar('return', this);
+  });
+}
+async function init() {
+  const res = await fetch('/api/cities');
+  cities = await res.json();
+  initSearchDatePicker();
+  populateCitySelects();
+  if (returnDate) setReturnDate(returnDate);
+  if (currentFrom && currentTo && currentDate) {
+    populateDates();
+    await doSearch();
+    if (returnDate) doReturnSearch();
+  } else {
+    if (currentFrom && cities[currentFrom]) document.getElementById('from-city-text').textContent = cities[currentFrom].name;
+    if (currentTo && cities[currentTo]) document.getElementById('to-city-text').textContent = cities[currentTo].name;
+    document.getElementById('results-list').innerHTML = '<div class="no-results"><i class="fas fa-train"></i> Please select origin, destination and departure date.</div>';
+  }
+}
+
+let cityPickerTarget = null; // 'from' or 'to'
+
+function populateCitySelects() {
+  if (cities[currentFrom]) {
+    document.getElementById('from-city-text').textContent = cities[currentFrom].name;
+  }
+  if (cities[currentTo]) {
+    document.getElementById('to-city-text').textContent = cities[currentTo].name;
+  }
+  setDepartDate(currentDate);
+}
+
+function openCityPicker(target) {
+  cityPickerTarget = target;
+  document.getElementById('cp-search').value = '';
+  buildCityList('');
+  document.getElementById('city-picker-overlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('cp-search').focus(), 50);
+}
+
+function closeCityPicker(e) {
+  if (e && e.target !== document.getElementById('city-picker-overlay')) return;
+  const overlay = document.getElementById('city-picker-overlay');
+  overlay.classList.add('closing');
+  setTimeout(() => { overlay.style.display = 'none'; overlay.classList.remove('closing'); }, 200);
+}
+
+function filterCityList() {
+  buildCityList(document.getElementById('cp-search').value.trim().toLowerCase());
+}
+
+function buildCityList(query) {
+  const grouped = {};
+  for (const [id, c] of Object.entries(cities)) {
+    const letter = (c.pinyin || c.name[0]).toUpperCase();
+    const match = !query || c.name.toLowerCase().includes(query) || (c.nameZh && c.nameZh.includes(query)) || id.includes(query);
+    if (!match) continue;
+    if (!grouped[letter]) grouped[letter] = [];
+    grouped[letter].push({ id, ...c });
+  }
+  const letters = Object.keys(grouped).sort();
+  const alphaBar = document.getElementById('cp-alpha-bar');
+  alphaBar.innerHTML = letters.map(l => `<a href="#cp-group-${l}" class="cp-alpha-letter" onclick="event.preventDefault();document.getElementById('cp-group-${l}').scrollIntoView({behavior:'smooth',block:'start'})">${l}</a>`).join('');
+  const body = document.getElementById('cp-body');
+  let html = '';
+  for (const l of letters) {
+    html += `<div class="cp-group" id="cp-group-${l}">`;
+    html += `<div class="cp-group-letter">${l}</div>`;
+    html += `<div class="cp-group-cities">`;
+    for (const c of grouped[l]) {
+      const selected = (cityPickerTarget === 'from' && c.id === currentFrom) || (cityPickerTarget === 'to' && c.id === currentTo);
+      html += `<div class="cp-city-item${selected ? ' selected' : ''}" onclick="selectCity('${c.id}')">
+        <span class="cp-city-name">${c.name}</span>
+        <span class="cp-city-zh">${c.nameZh || ''}</span>
+      </div>`;
+    }
+    html += `</div></div>`;
+  }
+  body.innerHTML = html;
+}
+
+function selectCity(cityId) {
+  if (cityPickerTarget === 'from') {
+    currentFrom = cityId;
+    document.getElementById('from-city-text').textContent = cities[cityId].name;
+  } else {
+    currentTo = cityId;
+    document.getElementById('to-city-text').textContent = cities[cityId].name;
+  }
+  const overlay = document.getElementById('city-picker-overlay');
+  overlay.classList.add('closing');
+  setTimeout(() => {
+    overlay.style.display = 'none';
+    overlay.classList.remove('closing');
+    if (currentFrom && currentTo && currentDate) { populateDates(); doSearch(); }
+  }, 200);
+}
+
+function populateStationFilters(departureStations, arrivalStations) {
+  const depGroup = document.getElementById('filter-departure');
+  const arrGroup = document.getElementById('filter-arrival');
+  depGroup.innerHTML = '<h4>Departure station</h4>';
+  arrGroup.innerHTML = '<h4>Arrival station</h4>';
+  activeFilters.departStations.clear();
+  activeFilters.arriveStations.clear();
+
+  if (departureStations) {
+    departureStations.forEach(s => {
+      depGroup.innerHTML += `<label><input type="checkbox" data-filter="depart" data-name="${s.name}" onchange="onFilterChange()"> ${s.name}</label>`;
+    });
+  }
+  if (arrivalStations) {
+    arrivalStations.forEach(s => {
+      arrGroup.innerHTML += `<label><input type="checkbox" data-filter="arrive" data-name="${s.name}" onchange="onFilterChange()"> ${s.name}</label>`;
+    });
+  }
+}
+
+function setupTimeAndSeatFilters() {
+  document.querySelectorAll('#filter-time input[type=checkbox]').forEach(cb => {
+    cb.onchange = onFilterChange;
+  });
+  document.querySelectorAll('#filter-seat input[type=checkbox]').forEach(cb => {
+    cb.onchange = onFilterChange;
+  });
+}
+
+function onFilterChange() {
+  activeFilters.departStations.clear();
+  document.querySelectorAll('input[data-filter="depart"]:checked').forEach(cb => {
+    activeFilters.departStations.add(cb.dataset.name);
+  });
+  activeFilters.arriveStations.clear();
+  document.querySelectorAll('input[data-filter="arrive"]:checked').forEach(cb => {
+    activeFilters.arriveStations.add(cb.dataset.name);
+  });
+  activeFilters.timeSlots.clear();
+  document.querySelectorAll('input[data-filter="time"]:checked').forEach(cb => {
+    activeFilters.timeSlots.add(cb.dataset.slot);
+  });
+  activeFilters.seatTypes.clear();
+  document.querySelectorAll('input[data-filter="seat"]:checked').forEach(cb => {
+    activeFilters.seatTypes.add(cb.dataset.type);
+  });
+
+  applyFiltersAndRender();
+}
+
+function applyFiltersAndRender() {
+  if (!lastSearchData) return;
+  if (returnDate) {
+    let filtered = [...allTrains];
+    if (activeFilters.departStations.size > 0) filtered = filtered.filter(t => activeFilters.departStations.has(t.from));
+    if (activeFilters.arriveStations.size > 0) filtered = filtered.filter(t => activeFilters.arriveStations.has(t.to));
+    if (activeFilters.timeSlots.size > 0) {
+      filtered = filtered.filter(t => {
+        const [h] = t.depart.split(':').map(Number);
+        if (activeFilters.timeSlots.has('00-06') && h >= 0 && h < 6) return true;
+        if (activeFilters.timeSlots.has('06-12') && h >= 6 && h < 12) return true;
+        if (activeFilters.timeSlots.has('12-18') && h >= 12 && h < 18) return true;
+        if (activeFilters.timeSlots.has('18-24') && h >= 18 && h < 24) return true;
+        return false;
+      });
+    }
+    if (activeFilters.seatTypes.size > 0) {
+      filtered = filtered.filter(t => [...activeFilters.seatTypes].some(st => t.seats[st] && t.seats[st].available > 0));
+    }
+    renderOutboundResults(filtered);
+    return;
+  }
+  let filtered = [...allTrains];
+  if (activeFilters.departStations.size > 0) {
+    filtered = filtered.filter(t => activeFilters.departStations.has(t.from));
+  }
+  if (activeFilters.arriveStations.size > 0) {
+    filtered = filtered.filter(t => activeFilters.arriveStations.has(t.to));
+  }
+  if (activeFilters.timeSlots.size > 0) {
+    filtered = filtered.filter(t => {
+      const [h] = t.depart.split(':').map(Number);
+      if (activeFilters.timeSlots.has('00-06') && h >= 0 && h < 6) return true;
+      if (activeFilters.timeSlots.has('06-12') && h >= 6 && h < 12) return true;
+      if (activeFilters.timeSlots.has('12-18') && h >= 12 && h < 18) return true;
+      if (activeFilters.timeSlots.has('18-24') && h >= 18 && h < 24) return true;
+      return false;
+    });
+  }
+  if (activeFilters.seatTypes.size > 0) {
+    filtered = filtered.filter(t => {
+      for (const st of activeFilters.seatTypes) {
+        if (t.seats[st] && t.seats[st].available > 0) return true;
+      }
+      return false;
+    });
+  }
+  const activeSort = document.querySelector('.sort-btn.active');
+  const sortMode = activeSort ? activeSort.dataset.sort : 'recommended';
+  if (sortMode === 'earliest') {
+    filtered.sort((a, b) => a.depart.localeCompare(b.depart));
+  } else if (sortMode === 'fastest') {
+    filtered.sort((a, b) => {
+      const durA = parseDuration(a.duration);
+      const durB = parseDuration(b.duration);
+      return durA - durB;
+    });
+  }
+
+  renderResults({ ...lastSearchData, trains: filtered });
+}
+
+function parseDuration(dur) {
+  if (!dur) return 99999;
+  const m1 = dur.match(/(\d+)h\s*(\d+)/);
+  if (m1) return parseInt(m1[1]) * 60 + parseInt(m1[2]);
+  const m2 = dur.match(/(\d+)h/);
+  if (m2) return parseInt(m2[1]) * 60;
+  const m3 = dur.match(/(\d+)m/);
+  if (m3) return parseInt(m3[1]);
+  return 99999;
+}
+
+function populateDates() {
+  if (!currentDate) return;
+  const container = document.getElementById('date-items');
+  container.innerHTML = '';
+  const base = new Date(currentDate);
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for (let i = -2; i <= 7; i++) {
+    const d = new Date(base);
+    d.setDate(d.getDate() + i);
+    const dateStr = d.toISOString().split('T')[0];
+    const isActive = dateStr === currentDate;
+    const div = document.createElement('div');
+    div.className = 'date-item' + (isActive ? ' active' : '');
+    div.innerHTML = `<span class="date-day">${days[d.getDay()]}</span><span class="date-label">${months[d.getMonth()]} ${d.getDate()}</span>`;
+    div.onclick = () => { setDepartDate(dateStr); populateDates(); doSearch(); };
+    container.appendChild(div);
+  }
+}
+
+function shiftDates(days) {
+  const d = new Date(currentDate);
+  d.setDate(d.getDate() + days);
+  setDepartDate(d.toISOString().split('T')[0]);
+  populateDates();
+  doSearch();
+}
+function updateReturnLayout() {
+  const hasReturn = !!returnDate;
+  document.getElementById('single-col-wrap').style.display = hasReturn ? 'none' : 'block';
+  document.getElementById('two-col-wrap').style.display = hasReturn ? 'flex' : 'none';
+  if (hasReturn) {
+    document.getElementById('rt-outbound-date').textContent = fmtDateShort(currentDate);
+    document.getElementById('rt-return-date').textContent = fmtDateShort(returnDate);
+  }
+}
+
+async function doReturnSearch() {
+  if (!returnDate) return;
+  updateReturnLayout();
+  document.getElementById('loading').style.display = 'block';
+  const res = await fetch(`/api/trains/search?from=${currentTo}&to=${currentFrom}&date=${returnDate}`);
+  const data = await res.json();
+  document.getElementById('loading').style.display = 'none';
+  returnTrains = data.trains || [];
+  renderReturnResults(returnTrains);
+  renderOutboundResults(allTrains);
+}
+let selectedOutbound = null;  // { train, type, price }
+let selectedReturn = null;    // { train, type, price }
+
+function renderOutboundResults(trains) {
+  openCompactDetail = null;
+  const list = document.getElementById('results-outbound');
+  list.innerHTML = '';
+  if (!trains || trains.length === 0) {
+    list.innerHTML = '<div class="no-results"><i class="fas fa-train"></i> No trains found.</div>';
+    return;
+  }
+  trains.forEach(train => list.appendChild(buildCompactCard(train, currentFrom, currentTo, currentDate, 'ob')));
+}
+
+function renderReturnResults(trains) {
+  openCompactDetail = null;
+  const list = document.getElementById('results-return');
+  list.innerHTML = '';
+  if (!trains || trains.length === 0) {
+    list.innerHTML = '<div class="no-results"><i class="fas fa-train"></i> No trains found.</div>';
+    return;
+  }
+  trains.forEach(train => list.appendChild(buildCompactCard(train, currentTo, currentFrom, returnDate, 'rt')));
+}
+
+function buildCompactCard(train, fromId, toId, dateStr, suffix) {
+  const cardSuffix = suffix || 'ob';
+  const cardId = train.id + '-' + cardSuffix;
+  let cheapestPrice = null, cheapestOriginal = null;
+  let cheapestAvailPrice = null, cheapestAvailOriginal = null;
+  for (const [type, seat] of Object.entries(train.seats)) {
+    if (seat.price != null) {
+      if (!cheapestPrice || seat.price < cheapestPrice) { cheapestPrice = seat.price; cheapestOriginal = seat.originalPrice; }
+      if (seat.available > 0 && (!cheapestAvailPrice || seat.price < cheapestAvailPrice)) { cheapestAvailPrice = seat.price; cheapestAvailOriginal = seat.originalPrice; }
+    }
+  }
+  if (cheapestAvailPrice != null) { cheapestPrice = cheapestAvailPrice; cheapestOriginal = cheapestAvailOriginal; }
+  const card = document.createElement('div');
+  card.className = 'train-card compact-card';
+  card.dataset.trainId = cardId;
+  card.innerHTML = `
+    <div class="train-row">
+      <div class="train-time-col">
+        <div class="time-depart">${train.depart}</div>
+        <div class="station-name">${train.from}</div>
+      </div>
+      <div class="train-duration-col">
+        <div class="duration-line"><span class="dur-dot"></span><span class="dur-line"></span><span class="dur-dot"></span></div>
+        <span class="train-duration">${train.duration}</span>
+      </div>
+      <div class="train-time-col">
+        <div class="time-arrive">${train.arrive}</div>
+        <div class="station-name">${train.to}</div>
+      </div>
+      <div class="train-info-col"><span class="train-number">${train.number}</span></div>
+      <div class="train-price-col">
+        <div class="price-display">
+          ${cheapestOriginal ? `<span class="price-original">US$${cheapestOriginal.toFixed(2)}</span>` : ''}
+          <span class="price-current">US$${cheapestPrice ? cheapestPrice.toFixed(2) : 'N/A'}</span>
+        </div>
+      </div>
+      <div class="train-action-col">
+        <button class="select-btn" onclick="toggleCompactDetail('${cardId}')">Select <i class="fas fa-chevron-down"></i></button>
+      </div>
+    </div>
+    <div class="train-detail" id="detail-${cardId}">
+      <div class="detail-header"><span class="detail-route">${train.depart} - ${train.arrive} | ${train.from} - ${train.to} | ${train.number}</span></div>
+      ${buildSeatCarouselRt(train, fromId, toId, dateStr, cardSuffix)}
+    </div>`;
+  return card;
+}
+
+function selectRtLeg(suffix, trainId, type, seatLabel, price, fromId, toId, dateStr, tv) {
+  if (suffix === 'ob') {
+    selectedOutbound = { trainId, type, seatLabel, price, fromId, toId, dateStr, tv };
+  } else {
+    selectedReturn = { trainId, type, seatLabel, price, fromId, toId, dateStr, tv };
+  }
+  updateRtProceedBar();
+}
+
+function updateRtProceedBar() {
+  let bar = document.getElementById('rt-proceed-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'rt-proceed-bar';
+    bar.style.cssText = 'position:sticky;bottom:0;background:#fff;border-top:2px solid #2563eb;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;z-index:100;box-shadow:0 -2px 12px rgba(0,0,0,.1);';
+    document.getElementById('two-col-wrap').after(bar);
+  }
+  const obText = selectedOutbound ? `<b>Outbound:</b> ${selectedOutbound.seatLabel} US$${selectedOutbound.price.toFixed(2)}` : '<span style="color:#aaa">Outbound: not selected</span>';
+  const rtText = selectedReturn ? `<b>Return:</b> ${selectedReturn.seatLabel} US$${selectedReturn.price.toFixed(2)}` : '<span style="color:#aaa">Return: not selected</span>';
+  const canProceed = !!(selectedOutbound && selectedReturn);
+  bar.innerHTML = `
+    <div style="display:flex;gap:32px;font-size:14px;">${obText}&nbsp;&nbsp;|&nbsp;&nbsp;${rtText}</div>
+    <button onclick="proceedRtBooking()" style="background:${canProceed?'#2563eb':'#ccc'};color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:15px;font-weight:600;cursor:${canProceed?'pointer':'not-allowed'};" ${canProceed?'':'disabled'}>
+      Book Both Trips →
+    </button>`;
+}
+
+function proceedRtBooking() {
+  if (!selectedOutbound || !selectedReturn) return;
+  const ob = selectedOutbound;
+  const rt = selectedReturn;
+  const url = `/booking.html?train=${ob.trainId}&from=${ob.fromId}&to=${ob.toId}&date=${ob.dateStr}&seat=${ob.type}&tv=${ob.tv}` +
+              `&rt_train=${rt.trainId}&rt_from=${rt.fromId}&rt_to=${rt.toId}&rt_date=${rt.dateStr}&rt_seat=${rt.type}&rt_tv=${rt.tv}`;
+  window.location.href = url;
+}
+
+function buildSeatCarouselRt(train, fromId, toId, dateStr, suffix) {
+  const entries = Object.entries(train.seats).sort(([a], [b]) => {
+    const ia = SEAT_ORDER.indexOf(a), ib = SEAT_ORDER.indexOf(b);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
+  const total = entries.length;
+  const visible = 3;
+  const needArrows = total > visible;
+  const cid = 'carousel-' + suffix + '-' + train.id;
+  const cards = entries.map(([type, seat], i) => {
+    const cardId = `${cid}-c${i}`;
+    const feats = SEAT_FEATURES[type] || ['Standard seat'];
+    const featHtml = feats.map((f, j) =>
+      j < 2 ? `<li>${f}</li>` : `<li class="seat-feat-hidden" data-card="${cardId}">${f}</li>`
+    ).join('');
+    const showMoreHtml = feats.length > 2
+      ? `<a class="show-more-link" data-card="${cardId}" onclick="toggleSeatFeats('${cardId}',this)">Show more</a>` : '';
+    const availLabel = seat.available > 0 ? `<span class="seat-avail-label">${seat.available} left</span>` : '';
+    const origPrice = seat.originalPrice > seat.price ? `<span class="seat-orig-price">US$${seat.originalPrice.toFixed(2)}</span>` : '';
+    const escapedLabel = seat.label.replace(/'/g, "\\'");
+    const priceRow = seat.available > 0
+      ? `<div class="seat-price-row"><div class="seat-price-info">${availLabel}${origPrice}<span class="seat-disc-price">US$${seat.price.toFixed(2)}</span></div><button class="book-btn" onclick="selectRtLeg('${suffix}','${train.id}','${type}','${escapedLabel}',${seat.price},'${fromId}','${toId}','${dateStr}',${currentTicketVersion})">Select</button></div>`
+      : `<div class="seat-price-row"><div class="seat-price-info">${origPrice}<span class="seat-disc-price">US$${seat.price.toFixed(2)}</span></div><button class="book-btn soldout" disabled>Sold out</button></div>`;
+    return `<div class="seat-cat ${seat.available > 0 ? '' : 'unavailable'}" id="${cardId}"><h4>${seat.label}</h4><ul>${featHtml}</ul>${showMoreHtml}<div class="seat-spacer"></div>${priceRow}</div>`;
+  }).join('');
+  const leftArrow = needArrows ? `<div class="carousel-arrow left hidden" id="${cid}-left" onclick="slideCarousel('${cid}',-1)"><i class="fas fa-chevron-left"></i></div>` : '';
+  const rightArrow = needArrows ? `<div class="carousel-arrow right" id="${cid}-right" onclick="slideCarousel('${cid}',1)"><i class="fas fa-chevron-right"></i></div>` : '';
+  return `<div class="seat-carousel-wrap" id="${cid}" data-offset="0" data-total="${total}" data-visible="${visible}">${leftArrow}<div class="seat-carousel">${cards}</div>${rightArrow}</div>`;
+}
+
+let openCompactDetail = null;
+function toggleCompactDetail(cardId) {
+  if (openCompactDetail && openCompactDetail !== cardId) {
+    const prev = document.getElementById('detail-' + openCompactDetail);
+    if (prev) prev.classList.remove('open');
+    const prevCard = document.querySelector(`[data-train-id="${openCompactDetail}"]`);
+    if (prevCard) { const btn = prevCard.querySelector('.select-btn'); if (btn) btn.innerHTML = 'Select <i class="fas fa-chevron-down"></i>'; }
+  }
+  const el = document.getElementById('detail-' + cardId);
+  const card = document.querySelector(`[data-train-id="${cardId}"]`);
+  const btn = card ? card.querySelector('.select-btn') : null;
+  if (el && !el.classList.contains('open')) {
+    el.classList.add('open');
+    if (btn) btn.innerHTML = 'Hide <i class="fas fa-chevron-up"></i>';
+    openCompactDetail = cardId;
+  } else if (el) {
+    el.classList.remove('open');
+    if (btn) btn.innerHTML = 'Select <i class="fas fa-chevron-down"></i>';
+    openCompactDetail = null;
+  }
+}
+
+function swapStations() {
+  const tmp = currentFrom;
+  currentFrom = currentTo;
+  currentTo = tmp;
+  document.getElementById('from-city-text').textContent = cities[currentFrom] ? cities[currentFrom].name : currentFrom;
+  document.getElementById('to-city-text').textContent = cities[currentTo] ? cities[currentTo].name : currentTo;
+}
+
+async function doSearch() {
+  currentDate = document.getElementById('depart-date-val').value || currentDate;
+  if (!currentFrom || !currentTo || !currentDate) {
+    document.getElementById('results-list').innerHTML = '<div class="no-results"><i class="fas fa-train"></i> Please select origin, destination and departure date.</div>';
+    return;
+  }
+  history.replaceState(null, '', `?from=${currentFrom}&to=${currentTo}&date=${currentDate}`);
+
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results-list').innerHTML = '';
+
+  const res = await fetch(`/api/trains/search?from=${currentFrom}&to=${currentTo}&date=${currentDate}`);
+  const data = await res.json();
+  document.getElementById('loading').style.display = 'none';
+
+  if (data.ticketVersion !== undefined) {
+    currentTicketVersion = data.ticketVersion;
+  }
+
+  lastSearchData = data;
+  allTrains = data.trains || [];
+
+  populateStationFilters(data.departureStations, data.arrivalStations);
+  setupTimeAndSeatFilters();
+  updateReturnLayout();
+  applyFiltersAndRender();
+  if (returnDate) {
+    renderOutboundResults(allTrains);
+    doReturnSearch();
+  }
+}
+
+const SEAT_FEATURES = {
+  second_class: ['3+2 seating layout','Adjustable seats','Folding table','Luggage storage'],
+  first_class: ['2+2 seating layout','Headrests','Adjustable seats','Folding table'],
+  business_class: ['1+2 seating layout','Lie-flat atmosphere','Electric adjustable seat','Blanket'],
+  standing: ['No assigned seat','Standing room only'],
+  premium_first: ['1+1 seating layout','Full lie-flat seat','Personal screen','Meal included']
+};
+const SEAT_ORDER = ['second_class','first_class','premium_first','business_class','standing'];
+
+function buildSeatCard(trainId, type, seat, cardId) {
+  const feats = SEAT_FEATURES[type] || ['Standard seat'];
+  const featHtml = feats.map((f, i) =>
+    i < 2 ? `<li>${f}</li>` : `<li class="seat-feat-hidden" data-card="${cardId}">${f}</li>`
+  ).join('');
+  const hasMore = feats.length > 2;
+  const showMoreHtml = hasMore
+    ? `<a class="show-more-link" data-card="${cardId}" onclick="toggleSeatFeats('${cardId}',this)">Show more</a>`
+    : '';
+  const availLabel = seat.available > 0 ? `<span class="seat-avail-label">${seat.available} left</span>` : '';
+  const origPrice = seat.originalPrice > seat.price
+    ? `<span class="seat-orig-price">US$${seat.originalPrice.toFixed(2)}</span>` : '';
+  const priceRow = seat.available > 0
+    ? `<div class="seat-price-row">
+         <div class="seat-price-info">${availLabel}${origPrice}<span class="seat-disc-price">US$${seat.price.toFixed(2)}</span></div>
+         <button class="book-btn" onclick="bookTrain('${trainId}','${type}',this)">Book</button>
+       </div>`
+    : `<div class="seat-price-row">
+         <div class="seat-price-info">${origPrice}<span class="seat-disc-price">US$${seat.price.toFixed(2)}</span></div>
+         <button class="book-btn soldout" disabled>Sold out</button>
+       </div>`;
+  return `<div class="seat-cat ${seat.available > 0 ? '' : 'unavailable'}" id="${cardId}">
+    <h4>${seat.label}</h4>
+    <ul>${featHtml}</ul>
+    ${showMoreHtml}
+    <div class="seat-spacer"></div>
+    ${priceRow}
+  </div>`;
+}
+
+function toggleSeatFeats(cardId, link) {
+  const hidden = document.querySelectorAll(`.seat-feat-hidden[data-card="${cardId}"]`);
+  const expanded = link.dataset.expanded === '1';
+  hidden.forEach(li => li.style.display = expanded ? '' : 'list-item');
+  link.dataset.expanded = expanded ? '' : '1';
+  link.textContent = expanded ? 'Show more' : 'Show less';
+}
+
+function buildSeatCarousel(train) {
+  const entries = Object.entries(train.seats).sort(([a], [b]) => {
+    const ia = SEAT_ORDER.indexOf(a), ib = SEAT_ORDER.indexOf(b);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
+  const total = entries.length;
+  const visible = 3;
+  const needArrows = total > visible;
+  const cid = 'carousel-' + train.id;
+
+  const cards = entries.map(([type, seat], i) =>
+    buildSeatCard(train.id, type, seat, `${cid}-c${i}`)
+  ).join('');
+
+  const leftArrow = needArrows ? `<div class="carousel-arrow left hidden" id="${cid}-left" onclick="slideCarousel('${cid}',-1)"><i class="fas fa-chevron-left"></i></div>` : '';
+  const rightArrow = needArrows ? `<div class="carousel-arrow right" id="${cid}-right" onclick="slideCarousel('${cid}',1)"><i class="fas fa-chevron-right"></i></div>` : '';
+
+  return `<div class="seat-carousel-wrap" id="${cid}" data-offset="0" data-total="${total}" data-visible="${visible}">
+    ${leftArrow}
+    <div class="seat-carousel">${cards}</div>
+    ${rightArrow}
+  </div>`;
+}
+
+function slideCarousel(cid, dir) {
+  const wrap = document.getElementById(cid);
+  if (!wrap) return;
+  const total = parseInt(wrap.dataset.total);
+  const visible = parseInt(wrap.dataset.visible);
+  let offset = parseInt(wrap.dataset.offset) + dir;
+  const maxOffset = Math.max(0, total - visible);
+  offset = Math.max(0, Math.min(offset, maxOffset));
+  wrap.dataset.offset = offset;
+
+  const track = wrap.querySelector('.seat-carousel');
+  const pct = (offset * 100) / visible;
+  track.style.transform = `translateX(-${pct}%)`;
+
+  const leftBtn = document.getElementById(cid + '-left');
+  const rightBtn = document.getElementById(cid + '-right');
+  if (leftBtn) leftBtn.classList.toggle('hidden', offset === 0);
+  if (rightBtn) rightBtn.classList.toggle('hidden', offset >= maxOffset);
+}
+
+function renderResults(data) {
+  openDetail = null;
+  const list = document.getElementById('results-list');
+  list.innerHTML = '';
+
+  if (!data.trains || data.trains.length === 0) {
+    list.innerHTML = '<div class="no-results"><i class="fas fa-train"></i> No trains found for this route and date. Try a different date or route.</div>';
+    return;
+  }
+
+  const countDiv = document.createElement('div');
+  countDiv.className = 'results-count';
+  countDiv.textContent = `${data.trains.length} train(s) found`;
+  list.appendChild(countDiv);
+
+  data.trains.forEach((train, idx) => {
+    const card = document.createElement('div');
+    card.className = 'train-card';
+    card.dataset.trainId = train.id;
+    let cheapestPrice = null, cheapestOriginal = null;
+    let cheapestAvailPrice = null, cheapestAvailOriginal = null;
+    for (const [type, seat] of Object.entries(train.seats)) {
+      if (seat.price != null) {
+        if (!cheapestPrice || seat.price < cheapestPrice) { cheapestPrice = seat.price; cheapestOriginal = seat.originalPrice; }
+        if (seat.available > 0 && (!cheapestAvailPrice || seat.price < cheapestAvailPrice)) { cheapestAvailPrice = seat.price; cheapestAvailOriginal = seat.originalPrice; }
+      }
+    }
+    if (cheapestAvailPrice != null) { cheapestPrice = cheapestAvailPrice; cheapestOriginal = cheapestAvailOriginal; }
+    const transferInfo = train.transfer ? `<span class="transfer-tag">${train.transfer}</span>` : '';
+    card.innerHTML = `
+      <div class="train-row">
+        <div class="train-time-col">
+          <div class="time-depart">${train.depart}</div>
+          <div class="station-name">${train.from}</div>
+        </div>
+        <div class="train-duration-col">
+          <div class="duration-line"><span class="dur-dot"></span><span class="dur-line"></span><span class="dur-dot"></span></div>
+          <span class="train-duration">${train.duration}</span>
+          ${transferInfo}
+        </div>
+        <div class="train-time-col">
+          <div class="time-arrive">${train.arrive}${train.arrive < train.depart ? '<sup>+1</sup>' : ''}</div>
+          <div class="station-name">${train.to}</div>
+        </div>
+        <div class="train-info-col">
+          <span class="train-number">${train.number}</span>
+        </div>
+        <div class="train-price-col">
+          <div class="price-display">
+            ${cheapestOriginal ? `<span class="price-original">US$${cheapestOriginal.toFixed(2)}</span>` : ''}
+            <span class="price-current">US$${cheapestPrice ? cheapestPrice.toFixed(2) : 'N/A'}</span>
+          </div>
+        </div>
+        <div class="train-action-col">
+          <button class="select-btn" onclick="toggleDetail('${train.id}')">Select <i class="fas fa-chevron-down"></i></button>
+        </div>
+      </div>
+      <div class="train-detail" id="detail-${train.id}">
+        <div class="detail-header">
+          <span class="detail-route">${train.depart} - ${train.arrive} | ${train.from} - ${train.to} | ${train.number}</span>
+        </div>
+        ${buildSeatCarousel(train)}
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+let openDetail = null;
+function toggleDetail(trainId) {
+  if (openDetail && openDetail !== trainId) {
+    document.getElementById('detail-' + openDetail).classList.remove('open');
+    const prevCard = document.querySelector(`[data-train-id="${openDetail}"]`);
+    if (prevCard) {
+      const btn = prevCard.querySelector('.select-btn');
+      if (btn) btn.innerHTML = 'Select <i class="fas fa-chevron-down"></i>';
+    }
+  }
+  const el = document.getElementById('detail-' + trainId);
+  const card = document.querySelector(`[data-train-id="${trainId}"]`);
+  const btn = card ? card.querySelector('.select-btn') : null;
+  if (!el.classList.contains('open')) {
+    el.classList.add('open');
+    if (btn) btn.innerHTML = 'Hide <i class="fas fa-chevron-up"></i>';
+    openDetail = trainId;
+  } else {
+    el.classList.remove('open');
+    if (btn) btn.innerHTML = 'Select <i class="fas fa-chevron-down"></i>';
+    openDetail = null;
+  }
+}
+
+function bookTrain(trainId, seatType, btn) {
+  if (btn) { btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; btn.disabled = true; }
+  setTimeout(() => {
+    window.location.href = `/booking.html?train=${trainId}&from=${currentFrom}&to=${currentTo}&date=${currentDate}&seat=${seatType}&tv=${currentTicketVersion}`;
+  }, 500);
+}
+
+document.querySelectorAll('.sort-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    applyFiltersAndRender();
+  });
+});
+
+setInterval(() => { doSearch(); }, 60000);
+
+init();
+</script>
+</body>
+</html>

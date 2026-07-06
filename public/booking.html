@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trippza - Book Train Ticket</title>
+<link rel="stylesheet" href="/css/booking.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<!-- Top Nav -->
+<nav class="top-nav">
+  <a href="/" class="nav-logo">Trippza</a>
+  <div class="steps-bar">
+    <span class="step active"><span class="step-num">1</span> Select train number</span>
+    <span class="step active"><span class="step-num">2</span> Enter passenger details</span>
+    <span class="step"><span class="step-num">3</span> Pay</span>
+  </div>
+  <div class="nav-right">
+    <span>Customer support</span>
+    <a href="/bookings.html" style="color:#fff;"><div class="nav-avatar"><i class="fas fa-user-circle"></i></div></a>
+  </div>
+</nav>
+
+<div class="booking-layout">
+  <!-- Left: Passenger Form -->
+  <div class="booking-main">
+    <!-- Passenger Info -->
+    <section class="card">
+      <div class="card-header">
+        <h3>Passenger Info</h3>
+        <a href="#" class="name-guide">Name guide &amp; tips</a>
+      </div>
+      <p class="card-hint">Kindly fill in all the traveller names as they appear on the ID/travel document to be used at the station.</p>
+
+      <div id="passengers-list">
+        <div class="passenger-block" data-idx="0">
+          <div class="passenger-tab-row">
+            <button class="passenger-tab active" data-idx="0">James Arthur Miller</button>
+          </div>
+          <div class="passenger-name-row">
+            <span class="pname">James Arthur Miller</span>
+            <span class="pid">Passport: *****</span>
+            <button class="edit-passenger-btn" onclick="openPassengerModal(0)"><i class="fas fa-pen"></i></button>
+          </div>
+        </div>
+      </div>
+      <button class="add-passenger-btn" onclick="addPassenger()"><i class="fas fa-user-plus"></i> Add another passenger</button>
+    </section>
+
+    <!-- Contact Info -->
+    <section class="card">
+      <h3>Contact Info</h3>
+      <div class="form-row">
+        <div class="form-field full">
+          <label><i class="fas fa-user"></i> Contact name *</label>
+          <input type="text" id="contact-name" placeholder="Contact name">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label><i class="fas fa-envelope"></i> Email *</label>
+          <input type="email" id="contact-email" placeholder="Email">
+        </div>
+        <div class="form-field phone-field">
+          <label>Phone</label>
+          <div class="phone-input">
+            <select id="phone-code"><option>+86</option><option>+1</option><option>+44</option><option>+81</option></select>
+            <input type="tel" id="contact-phone" placeholder="Phone number">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seat Selection -->
+    <section class="card">
+      <div class="card-header">
+        <h3>Seat Selection <span class="badge-free">Free</span> <span id="seat-pax-count"><i class="fas fa-user"></i> 0/1</span></h3>
+      </div>
+      <p class="card-hint">We'll do our best to assign your preferred seat. However, due to limited availability, we can't guarantee it. We appreciate your understanding.</p>
+      <div class="seat-pref-container" id="seat-pref">
+        <div class="seat-pref-labels">
+          <span class="seat-pref-pos">Window</span>
+          <span class="seat-pref-pos"></span>
+          <span class="seat-pref-pos"></span>
+          <span class="seat-pref-pos aisle">Aisle</span>
+          <span class="seat-pref-pos"></span>
+          <span class="seat-pref-pos">Window</span>
+        </div>
+        <div class="seat-pref-row">
+          <button class="seat-pref-btn" data-seat="A" onclick="toggleSeatPref(this)"><i class="fas fa-couch"></i><br>A</button>
+          <button class="seat-pref-btn" data-seat="B" onclick="toggleSeatPref(this)"><i class="fas fa-couch"></i><br>B</button>
+          <button class="seat-pref-btn" data-seat="C" onclick="toggleSeatPref(this)"><i class="fas fa-couch"></i><br>C</button>
+          <span class="seat-pref-aisle"></span>
+          <button class="seat-pref-btn" data-seat="D" onclick="toggleSeatPref(this)"><i class="fas fa-couch"></i><br>D</button>
+          <button class="seat-pref-btn" data-seat="F" onclick="toggleSeatPref(this)"><i class="fas fa-couch"></i><br>F</button>
+        </div>
+        <p class="seat-pref-hint">Click to select your preferred seat position. A & F = Window, C & D = Aisle, B = Middle.</p>
+      </div>
+    </section>
+
+    <!-- Relaxing Service -->
+    <section class="card">
+      <h3>Relaxing Service</h3>
+      <div class="service-item">
+        <div class="service-icon blue"><i class="fas fa-shield-alt"></i></div>
+        <div class="service-info">
+          <strong>Worry-free Refund &amp; Change <i class="fas fa-info-circle"></i></strong>
+          <ul>
+            <li>Get up to 90% refund of change fees</li>
+            <li>Save up to $12 for per person</li>
+            <li>The more you make changes or cancellations, the more you save</li>
+          </ul>
+        </div>
+        <div class="service-price">
+          <span class="price-val">+ $7.00</span>
+          <span class="price-sub">/person</span>
+          <input type="checkbox" id="svc-worryfree" class="service-check">
+        </div>
+      </div>
+      <div class="service-item">
+        <div class="service-icon purple"><i class="fas fa-bolt"></i></div>
+        <div class="service-info">
+          <strong>Priority ticketing <i class="fas fa-info-circle"></i></strong>
+          <ul>
+            <li>Expedited ticketing and shorter wait times</li>
+          </ul>
+        </div>
+        <div class="service-price">
+          <span class="price-val">+ $5.00</span>
+          <span class="price-sub">/ticket</span>
+          <input type="checkbox" id="svc-priority" class="service-check">
+        </div>
+      </div>
+    </section>
+
+    <!-- Special Offers -->
+    <section class="card">
+      <h3>Special Offers</h3>
+      <div class="service-item">
+        <div class="service-icon red"><i class="fas fa-tag"></i></div>
+        <div class="service-info">
+          <strong>Exclusive hotel discount <i class="fas fa-info-circle"></i></strong>
+          <p>Exclusive hotel discounts up to 55% off</p>
+        </div>
+        <span class="free-tag">Free</span>
+      </div>
+    </section>
+
+    <!-- Promo Code (24.png) -->
+    <section class="card">
+      <h3>Promo code</h3>
+      <p class="card-hint">Add a voucher by entering promo code</p>
+      <div class="promo-row">
+        <input type="text" id="promo-code" placeholder="Enter promo code">
+        <button class="promo-btn" onclick="applyPromo()">Redeem</button>
+      </div>
+    </section>
+
+    <!-- Submit -->
+    <button class="submit-btn" onclick="proceedToPayment()">Continue to Payment</button>
+  </div>
+
+  <!-- Right: Summary Sidebar -->
+  <aside class="booking-sidebar">
+    <div class="summary-card">
+      <div class="summary-header">
+        <span class="summary-date" id="sum-date">Thu, Mar 19</span>
+        <a href="#" class="route-info-link" onclick="openRouteInfoModal(event)">Route info</a>
+      </div>
+      <div class="route-visual">
+        <div class="route-dot"></div>
+        <div class="route-line"></div>
+        <div class="route-dot"></div>
+      </div>
+      <div class="route-details">
+        <div class="route-stop">
+          <span class="route-time" id="sum-depart">19:25</span>
+          <span class="route-station" id="sum-from">Shanghai Hongqiao</span>
+        </div>
+        <div class="route-mid">
+          <span class="route-train" id="sum-train">G148</span>
+          <span class="route-dur" id="sum-dur">4h 24m</span>
+          <span class="route-seat-type" id="sum-seat-type">2nd Class</span>
+        </div>
+        <div class="route-stop">
+          <span class="route-time" id="sum-arrive">23:49</span>
+          <span class="route-station" id="sum-to">Beijingnan</span>
+        </div>
+      </div>
+      <a href="#" class="rebooking-link"><i class="fas fa-exchange-alt"></i> Ticketing, Change, and Refund Policies</a>
+    </div>
+
+    <div class="price-card">
+      <h4>Price details</h4>
+      <div class="price-line"><span>Adult ticket <span id="price-pax-count">x0</span></span><span id="price-ticket">US$0.00</span></div>
+      <div class="price-line"><span>Booking fee <i class="fas fa-info-circle" style="color:#aaa;font-size:11px;"></i></span><span id="price-fee">US$0.00</span></div>
+      <div class="price-total"><span>Total</span><span id="price-total">US$0.00</span></div>
+      <div class="trip-coins"><i class="fas fa-coins"></i> Earn 19 Trip Coins (+US$0.19) after your trip <i class="fas fa-info-circle"></i></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Passenger List Modal (16.png) -->
+<div class="modal-overlay" id="passenger-list-modal" style="display:none;">
+  <div class="modal-box" style="width:560px;">
+    <div class="modal-header" style="justify-content:space-between;padding:16px 20px;">
+      <span></span>
+      <button class="modal-close" onclick="closePassengerListModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="pax-list-body" style="min-height:200px;">
+      <!-- populated by JS -->
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:16px;padding:16px 24px;">
+      <button class="btn-cancel" onclick="openAddPassengerModal()">Add a passenger</button>
+      <button class="btn-confirm" onclick="confirmPassengerSelection()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Passenger Modal (17.png) -->
+<div class="modal-overlay" id="passenger-edit-modal" style="display:none;">
+  <div class="modal-box" style="width:600px;">
+    <div class="modal-header" style="justify-content:space-between;padding:16px 20px;">
+      <span></span>
+      <button class="modal-close" onclick="closeAddPassengerModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-field">
+          <label>ID type</label>
+          <select id="modal-id-type">
+            <option value="passport" selected>Passport Card</option>
+            <option value="id_card">ID Card</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Passport number</label>
+          <input type="text" id="modal-id-number" placeholder="Passport number">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>First name &amp; middle name</label>
+          <input type="text" id="modal-firstname" placeholder="First name & middle name">
+        </div>
+        <div class="form-field">
+          <label>Surname (last name)</label>
+          <input type="text" id="modal-lastname" placeholder="Surname (last name)">
+          <span class="modal-hint">If your name does not include a last name, this field is not required</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Country or region</label>
+          <input type="text" id="modal-country" placeholder="Country or region">
+        </div>
+        <div class="form-field dp-wrap">
+          <label>Expiration date</label>
+          <div class="dp-trigger" id="modal-expiry-trigger" onclick="toggleDatePicker('expiry')">
+            <span id="modal-expiry-text" class="dp-placeholder">Expiration date</span>
+            <i class="fas fa-calendar-alt dp-icon"></i>
+          </div>
+          <input type="hidden" id="modal-expiry-val">
+          <div class="dp-dropdown" id="dp-expiry" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field dp-wrap">
+          <label>Date of birth</label>
+          <div class="dp-trigger" id="modal-dob-trigger" onclick="toggleDatePicker('dob')">
+            <span id="modal-dob-text" class="dp-placeholder">Date of birth</span>
+            <i class="fas fa-calendar-alt dp-icon"></i>
+          </div>
+          <input type="hidden" id="modal-dob-val">
+          <div class="dp-dropdown" id="dp-dob" style="display:none;"></div>
+        </div>
+        <div class="form-field"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeAddPassengerModal()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmAddPassenger()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Route Info Modal (like 9.png) -->
+<div class="modal-overlay" id="route-info-modal" style="display:none;">
+  <div class="modal-box route-info-modal-box">
+    <div class="modal-header">
+      <h3>Route info</h3>
+      <button class="modal-close" onclick="closeRouteInfoModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="route-info-notice">
+      <i class="fas fa-info-circle"></i>
+      <span>Please refer to station screens and announcements for the most up-to-date information</span>
+      <button class="notice-close" onclick="this.parentElement.style.display='none'"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="route-info-table">
+      <div class="route-info-table-header">
+        <span class="ri-col-stop">Stop</span>
+        <span class="ri-col-arr">Arr.</span>
+        <span class="ri-col-dep">Dep.</span>
+      </div>
+      <div class="route-info-table-body" id="route-info-stops">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/booking.js"></script>
+</body>
+</html>

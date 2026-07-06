@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trippza - Your Trip Starts Here</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<!-- Left Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-text">Trippza</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="/hotels.html" class="sidebar-item"><i class="fas fa-hotel"></i> Hotels & Homes</a>
+    <a href="/flights.html" class="sidebar-item"><i class="fas fa-plane"></i> Flights</a>
+    <a href="#" class="sidebar-item active"><i class="fas fa-train"></i> Trains</a>
+    <a href="/cars.html" class="sidebar-item"><i class="fas fa-car"></i> Cars</a>
+    <a href="#" class="sidebar-item"><i class="fas fa-landmark"></i> Attractions & Tours</a>
+    <a href="#" class="sidebar-item"><i class="fas fa-suitcase-rolling"></i> Flight + Hotel</a>
+    <hr class="sidebar-divider">
+    <a href="#" class="sidebar-item"><i class="fas fa-ship"></i> Cruises</a>
+    <a href="#" class="sidebar-item"><i class="fas fa-shield-alt"></i> Insurance</a>
+    <a href="#" class="sidebar-item"><i class="fas fa-hiking"></i> Private Tours</a>
+    <a href="#" class="sidebar-item"><i class="fas fa-users"></i> Group Tours</a>
+    <a href="#" class="sidebar-item"><i class="fas fa-gift"></i> Gift Cards</a>
+    <hr class="sidebar-divider">
+    <a href="#" class="sidebar-item"><i class="fas fa-fire"></i> Trippza Trends <span class="badge-new">New</span></a>
+    <a href="#" class="sidebar-item"><i class="fas fa-newspaper"></i> Travel Inspiration</a>
+    <a href="#" class="sidebar-item"><i class="fas fa-map"></i> Map</a>
+    <a href="#" class="sidebar-item"><i class="fas fa-tags"></i> Deals</a>
+    <hr class="sidebar-divider">
+    <a href="#" class="sidebar-item"><i class="fas fa-star"></i> Trippza Rewards</a>
+    <a href="#" class="sidebar-item"><i class="fas fa-mobile-alt"></i> App</a>
+  </nav>
+</div>
+
+<!-- Top Header -->
+<header class="top-header">
+  <div class="header-right">
+    <span class="header-item"><i class="fas fa-mobile-alt"></i> App</span>
+    <span class="header-item"><i class="fas fa-dollar-sign"></i> USD</span>
+    <span class="header-item"><i class="fas fa-headset"></i> Customer support</span>
+    <a href="/bookings.html" class="header-item" style="cursor:pointer;">Find bookings</a>
+    <a href="/bookings.html" class="btn-signin" style="text-decoration:none;"><i class="fas fa-user-circle"></i> James Arthur Miller</a>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="main-content">
+  <!-- Hero Banner -->
+  <section class="hero-banner">
+    <div class="hero-overlay">
+      <h1>Your Trip Starts Here</h1>
+      <div class="hero-badges">
+        <span><i class="fas fa-trophy"></i> Award-winning service</span>
+        <span><i class="fas fa-headset"></i> 24/7 support</span>
+        <span><i class="fas fa-piggy-bank"></i> Incredible savings</span>
+      </div>
+    </div>
+
+    <!-- Booking Tabs -->
+    <div class="booking-tabs">
+      <button class="tab-btn" data-tab="hotels"><i class="fas fa-hotel"></i> Hotels & Homes</button>
+      <button class="tab-btn" data-tab="flights"><i class="fas fa-plane"></i> Flights</button>
+      <button class="tab-btn active" data-tab="trains"><i class="fas fa-train"></i> Trains</button>
+      <button class="tab-btn" data-tab="cars"><i class="fas fa-car"></i> Cars</button>
+      <button class="tab-btn" data-tab="attractions"><i class="fas fa-landmark"></i> Attractions & Tours</button>
+      <button class="tab-btn" data-tab="packages"><i class="fas fa-suitcase-rolling"></i> Flight + Hotel</button>
+    </div>
+
+    <!-- Search Forms -->
+    <div class="search-box">
+      <!-- Train Search -->
+      <div class="search-form tab-panel" id="search-trains" style="display:block">
+        <div class="search-fields">
+          <div class="field-group"><label>From</label><select id="train-from" class="station-select"></select></div>
+          <button class="swap-btn" onclick="swapSel('train-from','train-to')"><i class="fas fa-exchange-alt"></i></button>
+          <div class="field-group"><label>To</label><select id="train-to" class="station-select"></select></div>
+          <div class="field-group"><label>Departure date</label><input type="text" id="train-date" class="date-input" readonly style="cursor:pointer;"><input type="hidden" id="train-date-val"></div>
+          <div class="field-group" style="position:relative;"><label>Return date</label><input type="text" id="train-return" class="date-input" readonly placeholder="Optional" style="cursor:pointer;padding-right:24px;"><input type="hidden" id="train-return-val"><span id="train-return-clear" onclick="clearTrainReturn()" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%) translateY(6px);cursor:pointer;color:#aaa;font-size:14px;line-height:1;">&#x2715;</span></div>
+          <button class="search-btn" onclick="searchTrains()"><i class="fas fa-search"></i> Search</button>
+        </div>
+        <div class="search-options">
+          <label><input type="checkbox" checked> High-speed trains only</label>
+          <label style="margin-left:20px"><input type="checkbox"> Explore hotels <i class="fas fa-external-link-alt" style="font-size:10px"></i></label>
+        </div>
+      </div>
+      <!-- Hotels Search -->
+      <div class="search-form tab-panel" id="search-hotels" style="display:none">
+        <div class="search-fields">
+          <div class="field-group"><label>Destination</label><select id="hotel-city" class="station-select"></select></div>
+          <div class="field-group"><label>Check-in</label><input type="text" id="hotel-checkin" class="date-input" readonly style="cursor:pointer;"><input type="hidden" id="hotel-checkin-val"></div>
+          <div class="field-group"><label>Check-out</label><input type="text" id="hotel-checkout" class="date-input" readonly style="cursor:pointer;"><input type="hidden" id="hotel-checkout-val"></div>
+          <div class="field-group"><label>Rooms & Guests</label><select class="station-select"><option>1 Room, 2 Adults</option><option>1 Room, 1 Adult</option><option>2 Rooms, 4 Adults</option></select></div>
+          <button class="search-btn" onclick="searchHotels()"><i class="fas fa-search"></i> Search</button>
+        </div>
+      </div>
+      <!-- Flights Search -->
+      <div class="search-form tab-panel" id="search-flights" style="display:none">
+        <div class="search-fields">
+          <div class="field-group"><label>From</label><select id="flight-from" class="station-select"></select></div>
+          <button class="swap-btn" onclick="swapSel('flight-from','flight-to')"><i class="fas fa-exchange-alt"></i></button>
+          <div class="field-group"><label>To</label><select id="flight-to" class="station-select"></select></div>
+          <div class="field-group"><label>Departure date</label><input type="text" id="flight-date" class="date-input" readonly style="cursor:pointer;"><input type="hidden" id="flight-date-val"></div>
+          <div class="field-group"><label>Return date</label><input type="text" id="flight-return" class="date-input" readonly placeholder="Optional" style="cursor:pointer;"><input type="hidden" id="flight-return-val"></div>
+          <button class="search-btn" onclick="searchFlights()"><i class="fas fa-search"></i> Search</button>
+        </div>
+      </div>
+      <!-- Cars Search -->
+      <div class="search-form tab-panel" id="search-cars" style="display:none">
+        <div class="search-fields">
+          <div class="field-group" style="flex:2"><label>City</label><select id="car-city" class="station-select"></select></div>
+          <div class="field-group"><label>Pick-up date</label><input type="text" id="car-date" class="date-input" readonly style="cursor:pointer;"><input type="hidden" id="car-date-val"></div>
+          <div class="field-group"><label>Drop-off date</label><input type="text" id="car-dropoff" class="date-input" readonly placeholder="Optional" style="cursor:pointer;"><input type="hidden" id="car-dropoff-val"></div>
+          <button class="search-btn" onclick="searchCars()"><i class="fas fa-search"></i> Search</button>
+        </div>
+      </div>
+      <!-- Attractions & Flight+Hotel (placeholder) -->
+      <div class="search-form tab-panel" id="search-attractions" style="display:none">
+        <div class="search-fields"><div class="field-group" style="flex:3"><label>Destination or Attraction</label><input type="text" class="station-select" placeholder="e.g. Shanghai, Great Wall..."></div><div class="field-group"><label>Date</label><input type="date" class="date-input"></div><button class="search-btn" disabled style="opacity:.5"><i class="fas fa-search"></i> Search</button></div>
+      </div>
+      <div class="search-form tab-panel" id="search-packages" style="display:none">
+        <div class="search-fields"><div class="field-group"><label>From</label><input type="text" class="station-select" value="Shanghai"></div><div class="field-group"><label>To</label><input type="text" class="station-select" value="Beijing"></div><div class="field-group"><label>Dates</label><input type="date" class="date-input"></div><button class="search-btn" disabled style="opacity:.5"><i class="fas fa-search"></i> Search</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trustpilot Bar -->
+  <div class="trustpilot-bar">
+    <span>Our customers say</span>
+    <span class="tp-label">Excellent</span>
+    <div class="tp-stars">
+      <span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star half">★</span>
+    </div>
+    <span>4.4 out of 5 based on <a href="#">126,013 reviews</a></span>
+    <span class="tp-brand">★ Trustpilot</span>
+  </div>
+
+  <!-- New User Exclusive -->
+  <section class="promo-section">
+    <h2>New user exclusive</h2>
+    <div class="promo-cards">
+      <div class="promo-card promo-main">
+        <div class="promo-content">
+          <p class="promo-title">New users get more discounts on travel!</p>
+          <button class="promo-btn blue">Sign in & Grab it!</button>
+        </div>
+        <div class="promo-icon">🎒</div>
+      </div>
+      <div class="promo-card">
+        <p class="promo-discount">10% off</p>
+        <p class="promo-label">Hotels & Homes <i class="fas fa-map-marker-alt"></i></p>
+        <button class="promo-btn blue">Claim all</button>
+      </div>
+      <div class="promo-card">
+        <p class="promo-discount">5% off</p>
+        <p class="promo-label">Flights <i class="fas fa-map-marker-alt"></i></p>
+        <button class="promo-btn blue">Claim all</button>
+      </div>
+      <div class="promo-card">
+        <p class="promo-discount">5% off</p>
+        <p class="promo-label">Attractions & Tours <i class="fas fa-map-marker-alt"></i></p>
+        <button class="promo-btn orange">Claim all</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Weekly Deals Banner -->
+  <section class="deals-banner">
+    <div class="deal-card deal-asia">
+      <div class="deal-text">
+        <span class="deal-badge">Trippza</span>
+        <h3>Weekly Deals to Asia and North America</h3>
+        <p>From <s>$99</s> to <s>$100</s>⁹⁹</p>
+        <button class="deal-btn">View Deals</button>
+      </div>
+      <div class="deal-img">✈️</div>
+    </div>
+    <div class="deal-card deal-striking">
+      <div class="deal-text">
+        <span class="deal-badge">Trippza</span>
+        <h3>In Striking Distance</h3>
+        <p>Kick off your summer concert travels</p>
+        <button class="deal-btn">View Deals</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Get Inspired -->
+  <section class="inspired-section">
+    <h2>Get inspired for your next trip</h2>
+    <div class="inspired-cards">
+      <div class="inspired-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <span class="inspired-label">Anywhere</span>
+      </div>
+      <div class="inspired-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <span class="inspired-badge">Budget</span>
+        <span class="inspired-label">Shenzhen</span>
+      </div>
+      <div class="inspired-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <span class="inspired-badge">Medium</span>
+        <span class="inspired-label">Bali</span>
+      </div>
+      <div class="inspired-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+        <span class="inspired-badge">Top Rated</span>
+        <span class="inspired-label">Sydney</span>
+      </div>
+      <div class="inspired-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+        <span class="inspired-badge">Best Deal</span>
+        <span class="inspired-label">Xi'an</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Places You May Like -->
+  <section class="places-section">
+    <div class="places-header">
+      <h2>Places you may like</h2>
+      <a href="#" class="more-link">More <i class="fas fa-chevron-right"></i></a>
+    </div>
+    <div class="places-cards">
+      <div class="place-card">
+        <div class="place-img" style="background: #1e3a5f;"><span class="trip-badge">Trip.Best</span><i class="fas fa-heart place-fav"></i></div>
+        <p class="place-name">Tokyo</p>
+      </div>
+      <div class="place-card">
+        <div class="place-img" style="background: #2d5016;"><span class="trip-badge">Trip.Best</span><i class="fas fa-heart place-fav"></i></div>
+        <p class="place-name">Seoul</p>
+      </div>
+      <div class="place-card">
+        <div class="place-img" style="background: #4a2d1e;"><span class="trip-badge">Trip.Best</span><i class="fas fa-heart place-fav"></i></div>
+        <p class="place-name">Bangkok</p>
+      </div>
+      <div class="place-card">
+        <div class="place-img" style="background: #1a1a3e;"><span class="trip-badge">Trip.Best</span><i class="fas fa-heart place-fav"></i></div>
+        <p class="place-name">Singapore</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Chat Widget -->
+<div class="chat-widget">
+  <div class="chat-icon"><i class="fas fa-comment-dots"></i></div>
+</div>
+
+<script>
+const TARGET_DATE = '';
+function fmtDate(isoStr) {
+  if (!isoStr) return '';
+  const [y,m,d] = isoStr.split('-');
+  return `${y} / ${m} / ${d}`;
+}
+
+function setDateField(displayId, hiddenId, isoVal) {
+  document.getElementById(displayId).value = fmtDate(isoVal);
+  const h = document.getElementById(hiddenId);
+  if (h) h.value = isoVal;
+}
+(function() {
+  const MONTHS = ['January','February','March','April','May','June',
+                  'July','August','September','October','November','December'];
+  const DAYS   = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+  let activeCalendar = null;
+
+  function closeAll() {
+    document.querySelectorAll('.custom-cal-popup').forEach(p => p.remove());
+    activeCalendar = null;
+  }
+  document.addEventListener('mousedown', e => {
+    if (activeCalendar && !activeCalendar.contains(e.target) &&
+        !e.target.closest('.custom-cal-popup')) closeAll();
+  });
+
+  function buildCalendar(year, month, onPick, currentIso, anchorEl) {
+    closeAll();
+    const popup = document.createElement('div');
+    popup.className = 'custom-cal-popup';
+    popup.style.cssText =
+      'position:absolute;z-index:9999;background:#fff;border:1px solid #ddd;' +
+      'border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.15);padding:10px;' +
+      'width:260px;font-family:inherit;font-size:13px;';
+    const hdr = document.createElement('div');
+    hdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;';
+    const prev = document.createElement('button');
+    prev.textContent = '‹';
+    prev.style.cssText = 'border:none;background:none;font-size:18px;cursor:pointer;padding:0 6px;color:#333;';
+    const next = document.createElement('button');
+    next.textContent = '›';
+    next.style.cssText = prev.style.cssText;
+    const title = document.createElement('span');
+    title.style.cssText = 'font-weight:600;color:#1e293b;';
+    title.textContent = MONTHS[month] + ' ' + year;
+    hdr.appendChild(prev);
+    hdr.appendChild(title);
+    hdr.appendChild(next);
+    popup.appendChild(hdr);
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(7,1fr);gap:2px;';
+    DAYS.forEach(d => {
+      const el = document.createElement('div');
+      el.textContent = d;
+      el.style.cssText = 'text-align:center;font-weight:600;color:#64748b;padding:4px 0;font-size:11px;';
+      grid.appendChild(el);
+    });
+    const first = new Date(year, month, 1).getDay();
+    for (let i = 0; i < first; i++) {
+      grid.appendChild(document.createElement('div'));
+    }
+    const days = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+    for (let d = 1; d <= days; d++) {
+      const cell = document.createElement('button');
+      cell.textContent = d;
+      const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isSelected = iso === currentIso;
+      const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+      cell.style.cssText =
+        'border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:13px;' +
+        (isSelected ? 'background:#2563eb;color:#fff;font-weight:700;' :
+         isToday    ? 'background:#eff6ff;color:#2563eb;font-weight:600;' :
+                      'background:none;color:#1e293b;') +
+        'transition:background .15s;';
+      cell.addEventListener('mouseenter', () => { if (!isSelected) cell.style.background = '#e2e8f0'; });
+      cell.addEventListener('mouseleave', () => { if (!isSelected) cell.style.background = isToday ? '#eff6ff' : 'none'; });
+      cell.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); onPick(iso); closeAll(); });
+      grid.appendChild(cell);
+    }
+    popup.appendChild(grid);
+    const footer = document.createElement('div');
+    footer.style.cssText = 'display:flex;justify-content:space-between;margin-top:8px;border-top:1px solid #eee;padding-top:8px;';
+    const todayBtn = document.createElement('button');
+    todayBtn.textContent = 'Today';
+    todayBtn.style.cssText = 'border:none;background:none;color:#2563eb;cursor:pointer;font-size:12px;font-weight:600;';
+    todayBtn.addEventListener('mousedown', e => {
+      e.preventDefault();
+      const t = new Date();
+      onPick(`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`);
+      closeAll();
+    });
+    const clearBtn2 = document.createElement('button');
+    clearBtn2.textContent = 'Clear';
+    clearBtn2.style.cssText = 'border:none;background:none;color:#94a3b8;cursor:pointer;font-size:12px;';
+    clearBtn2.addEventListener('mousedown', e => { e.preventDefault(); onPick(''); closeAll(); });
+    footer.appendChild(todayBtn);
+    footer.appendChild(clearBtn2);
+    popup.appendChild(footer);
+    const rect = anchorEl.getBoundingClientRect();
+    popup.style.top = (rect.bottom + window.scrollY + 4) + 'px';
+    popup.style.left = (rect.left + window.scrollX) + 'px';
+    document.body.appendChild(popup);
+    activeCalendar = popup;
+
+    prev.addEventListener('mousedown', e => {
+      e.preventDefault(); e.stopPropagation();
+      let m = month - 1, y = year;
+      if (m < 0) { m = 11; y--; }
+      buildCalendar(y, m, onPick, currentIso, anchorEl);
+    });
+    next.addEventListener('mousedown', e => {
+      e.preventDefault(); e.stopPropagation();
+      let m = month + 1, y = year;
+      if (m > 11) { m = 0; y++; }
+      buildCalendar(y, m, onPick, currentIso, anchorEl);
+    });
+  }
+
+  window.initDatePicker = function(displayId, hiddenId, defaultVal) {
+    const display = document.getElementById(displayId);
+    let currentIso = defaultVal || '';
+    if (defaultVal) setDateField(displayId, hiddenId, defaultVal);
+
+    display.addEventListener('click', e => {
+      e.stopPropagation();
+      const now = currentIso ? new Date(currentIso + 'T00:00:00') : new Date();
+      buildCalendar(now.getFullYear(), now.getMonth(), iso => {
+        currentIso = iso;
+        setDateField(displayId, hiddenId, iso);
+        const clrBtn = document.getElementById(displayId + '-clear');
+        if (clrBtn) clrBtn.style.display = iso ? 'inline' : 'none';
+      }, currentIso, display);
+    });
+  };
+})();
+
+async function initHome() {
+  const res = await fetch('/api/cities');
+  const cities = await res.json();
+  const trainFrom = document.getElementById('train-from');
+  const trainTo = document.getElementById('train-to');
+  trainFrom.innerHTML = '<option value="">-- Select city --</option>';
+  trainTo.innerHTML = '<option value="">-- Select city --</option>';
+  for (const [id, c] of Object.entries(cities)) {
+    trainFrom.innerHTML += `<option value="${id}">${c.name}</option>`;
+    trainTo.innerHTML += `<option value="${id}">${c.name}</option>`;
+  }
+  initDatePicker('train-date', 'train-date-val', '');
+  initDatePicker('train-return', 'train-return-val', '');
+  const hotelCity = document.getElementById('hotel-city');
+  for (const [id, c] of Object.entries(cities)) {
+    hotelCity.innerHTML += `<option value="${c.name}">${c.name}</option>`;
+  }
+  initDatePicker('hotel-checkin', 'hotel-checkin-val', '');
+  initDatePicker('hotel-checkout', 'hotel-checkout-val', '');
+  const fRes = await fetch('/api/flights');
+  const fData = await fRes.json();
+  const flightFrom = document.getElementById('flight-from');
+  const flightTo = document.getElementById('flight-to');
+  for (const [key, ap] of Object.entries(fData.airports)) {
+    flightFrom.innerHTML += `<option value="${ap.code}">${ap.name} (${ap.code})</option>`;
+    flightTo.innerHTML += `<option value="${ap.code}">${ap.name} (${ap.code})</option>`;
+  }
+  initDatePicker('flight-date', 'flight-date-val', '');
+  initDatePicker('flight-return', 'flight-return-val', '');
+  const carCity = document.getElementById('car-city');
+  for (const [id, c] of Object.entries(cities)) {
+    carCity.innerHTML += `<option value="${c.name}">${c.name}</option>`;
+  }
+  initDatePicker('car-date', 'car-date-val', '');
+  initDatePicker('car-dropoff', 'car-dropoff-val', '');
+}
+const tabMap = { hotels:'search-hotels', flights:'search-flights', trains:'search-trains', cars:'search-cars', attractions:'search-attractions', packages:'search-packages' };
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+    const panel = tabMap[this.dataset.tab];
+    if (panel) document.getElementById(panel).style.display = 'block';
+  });
+});
+
+function swapSel(aId, bId) {
+  const a = document.getElementById(aId), b = document.getElementById(bId);
+  const tmp = a.value; a.value = b.value; b.value = tmp;
+}
+
+function clearTrainReturn() {
+  document.getElementById('train-return').value = '';
+  document.getElementById('train-return-val').value = '';
+  document.getElementById('train-return-clear').style.display = 'none';
+}
+
+function searchTrains() {
+  const from = document.getElementById('train-from').value;
+  const to = document.getElementById('train-to').value;
+  const date = document.getElementById('train-date-val').value;
+  const ret = document.getElementById('train-return-val').value;
+  if (!from || !to) { alert('Please select departure and arrival cities.'); return; }
+  if (!date) { alert('Please select a departure date.'); return; }
+  if (from === to) { alert('Departure and arrival cities cannot be the same.'); return; }
+  const btn = document.querySelector('.search-btn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+  btn.disabled = true;
+  const url = ret ? `/search.html?from=${from}&to=${to}&date=${date}&return=${ret}` : `/search.html?from=${from}&to=${to}&date=${date}`;
+  setTimeout(() => { window.location.href = url; }, 600);
+}
+
+function searchFlights() {
+  const from = document.getElementById('flight-from').value;
+  const to = document.getElementById('flight-to').value;
+  const date = document.getElementById('flight-date-val').value;
+  window.location.href = `/flights.html?from=${from}&to=${to}&date=${date}`;
+}
+
+function searchHotels() {
+  const city = document.getElementById('hotel-city').value;
+  const checkin = document.getElementById('hotel-checkin-val').value;
+  const checkout = document.getElementById('hotel-checkout-val').value;
+  window.location.href = `/hotels.html?city=${city}&checkin=${checkin}&checkout=${checkout}`;
+}
+
+function searchCars() {
+  const city = document.getElementById('car-city').value;
+  const date = document.getElementById('car-date-val').value;
+  window.location.href = `/cars.html?city=${city}&date=${date}`;
+}
+
+initHome();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+﻿{
+  "meta": {
+    "target_date": "2026-03-25",
+    "refresh_interval_seconds": 180,
+    "decay_interval_seconds": 90
+  },
+  "cities": {},
+  "distances_km": {},
+  "pricing": {},
+  "trains": [],
+  "bookings": [],
+  "refunds": [],
+  "user": {
+    "passengers": []
+  },
+  "flights": {
+    "airports": [],
+    "flights": []
+  },
+  "hotels": {
+    "cities": [],
+    "hotels": []
+  },
+  "car_services": {
+    "cities": [],
+    "services": []
+  },
+  "uploads": []
+}

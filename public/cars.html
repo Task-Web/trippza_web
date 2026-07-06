@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trippza - Car Services</title>
+<link rel="stylesheet" href="/css/search.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+.car-card{background:#fff;border-radius:8px;border:1px solid #eee;margin-bottom:10px;overflow:hidden;transition:box-shadow .2s;}
+.car-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.08);}
+.car-row{display:flex;align-items:center;padding:16px 20px;gap:16px;}
+.car-icon-box{width:64px;height:64px;border-radius:12px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+.car-info{flex:1;}
+.car-type-label{font-size:15px;font-weight:700;margin-bottom:2px;}
+.car-route{font-size:13px;color:#555;margin-bottom:2px;}
+.car-route i{margin-right:4px;color:#2563eb;}
+.car-meta{font-size:12px;color:#888;display:flex;gap:12px;}
+.car-meta i{margin-right:3px;}
+.car-price-col{text-align:right;min-width:100px;}
+.car-price{font-size:20px;font-weight:700;color:#2563eb;}
+.car-per{font-size:11px;color:#888;}
+.car-action{min-width:90px;text-align:right;}
+.car-detail{border-top:1px solid #eee;padding:16px 20px;background:#fafafa;display:none;}
+.vehicle-options{display:flex;gap:14px;flex-wrap:wrap;}
+.vehicle-card{flex:1;min-width:200px;background:#fff;border:1px solid #eee;border-radius:8px;padding:14px;}
+.vehicle-card h4{font-size:14px;font-weight:600;margin-bottom:6px;}
+.vehicle-card ul{list-style:none;font-size:12px;color:#666;line-height:1.8;margin-bottom:10px;}
+.vehicle-card ul li::before{content:"• ";color:#2563eb;}
+.vehicle-price-row{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid #eee;}
+.vehicle-price{font-size:16px;font-weight:700;color:#1e293b;}
+.vehicle-book-btn{background:#2563eb;color:#fff;border:none;padding:7px 20px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;}
+.vehicle-book-btn:hover{background:#1d4ed8;}
+.vehicle-note{font-size:11px;color:#888;margin-top:6px;padding:5px 8px;background:#f8fafc;border-radius:4px;}
+.vehicle-note i{color:#16a34a;margin-right:4px;}
+</style>
+</head>
+<body>
+<nav class="top-nav">
+  <a href="/" class="nav-logo">Trippza</a>
+  <div class="nav-links">
+    <a href="/hotels.html">Hotels & Homes</a>
+    <a href="/flights.html">Flights</a>
+    <a href="/search.html?from=shanghai&to=beijing&date=2026-03-25">Trains</a>
+    <a href="/cars.html" class="active">Car services</a>
+  </div>
+  <div class="nav-right">
+    <span><i class="fas fa-mobile-alt"></i> App</span>
+    <span>$ USD</span>
+    <span>Customer support</span>
+    <a href="/bookings.html" style="color:#fff;"><div class="nav-avatar"><i class="fas fa-user-circle"></i></div></a>
+  </div>
+</nav>
+
+<div class="search-bar">
+  <div class="search-fields">
+    <div class="field" style="flex:2"><label>City</label><select id="car-city"></select></div>
+    <div class="field"><label>Pick-up date</label><input type="date" id="car-date" value="2026-03-25"></div>
+    <div class="field"><label>Pick-up time</label>
+      <select id="car-time"><option>08:00</option><option>10:00</option><option selected>12:00</option><option>14:00</option><option>16:00</option><option>18:00</option></select>
+    </div>
+    <div class="field"><label>Passengers</label>
+      <select id="car-pax"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select>
+    </div>
+    <button class="search-btn" onclick="searchCars()"><i class="fas fa-search"></i> Search</button>
+  </div>
+</div>
+
+<div class="results-layout" style="max-width:1000px">
+  <aside class="filters-sidebar" style="width:200px">
+    <div class="filter-group">
+      <h4>Service type</h4>
+      <label><input type="checkbox" data-type="Airport Transfer" checked onchange="filterCars()"> Airport Transfer</label>
+      <label><input type="checkbox" data-type="City Transfer" checked onchange="filterCars()"> City Transfer</label>
+      <label><input type="checkbox" data-type="Day Rental" checked onchange="filterCars()"> Day Rental</label>
+    </div>
+    <div class="why-book">
+      <h4>Why book car service?</h4>
+      <div class="why-item"><i class="fas fa-car"></i><div><strong>Door-to-door</strong><p>Pick up from station or hotel</p></div></div>
+      <div class="why-item"><i class="fas fa-shield-alt"></i><div><strong>Licensed drivers</strong><p>Professional, vetted drivers</p></div></div>
+      <div class="why-item"><i class="fas fa-clock"></i><div><strong>Free waiting</strong><p>60 min free waiting for flights/trains</p></div></div>
+    </div>
+  </aside>
+  <div class="results-main" style="flex:1">
+    <div class="sort-tabs">
+      <button class="sort-btn active" onclick="setSort('all',this)">All Services</button>
+      <button class="sort-btn" onclick="setSort('Airport Transfer',this)">Airport Transfer</button>
+      <button class="sort-btn" onclick="setSort('City Transfer',this)">City Transfer</button>
+      <button class="sort-btn" onclick="setSort('Day Rental',this)">Day Rental</button>
+    </div>
+    <div id="results-list"></div>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+let allServices = [];
+let activeSort = 'all';
+
+async function init() {
+  const res = await fetch('/api/cars');
+  const data = await res.json();
+  const sel = document.getElementById('car-city');
+  data.cities.forEach(c => { sel.innerHTML += `<option value="${c}">${c}</option>`; });
+  if (params.get('city')) sel.value = params.get('city');
+  if (params.get('date')) document.getElementById('car-date').value = params.get('date');
+  searchCars();
+}
+
+function setSort(type, btn) {
+  activeSort = type;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCars(allServices);
+}
+function filterCars() { renderCars(allServices); }
+
+async function searchCars() {
+  const city = document.getElementById('car-city').value;
+  const res = await fetch(`/api/cars/search?city=${city}`);
+  const data = await res.json();
+  allServices = data.services || [];
+  renderCars(allServices);
+}
+
+let openCar = null;
+function toggleCarDetail(id) {
+  if (openCar && openCar !== id) {
+    document.getElementById('cd-' + openCar).style.display = 'none';
+    const prev = document.querySelector(`[data-cid="${openCar}"] .select-btn`);
+    if (prev) prev.innerHTML = 'Select <i class="fas fa-chevron-down"></i>';
+  }
+  const el = document.getElementById('cd-' + id);
+  const btn = document.querySelector(`[data-cid="${id}"] .select-btn`);
+  if (el.style.display === 'none') {
+    el.style.display = 'block';
+    btn.innerHTML = 'Hide <i class="fas fa-chevron-up"></i>';
+    openCar = id;
+  } else {
+    el.style.display = 'none';
+    btn.innerHTML = 'Select <i class="fas fa-chevron-down"></i>';
+    openCar = null;
+  }
+}
+
+function renderCars(services) {
+  const list = document.getElementById('results-list');
+  list.innerHTML = '';
+  let filtered = services;
+  if (activeSort !== 'all') filtered = filtered.filter(s => s.type === activeSort);
+
+  if (!filtered || filtered.length === 0) {
+    list.innerHTML = '<div class="no-results"><i class="fas fa-car"></i> No car services available. Try a different city or filter.</div>';
+    return;
+  }
+
+  const countDiv = document.createElement('div');
+  countDiv.className = 'results-count';
+  countDiv.textContent = `${filtered.length} service(s) found`;
+  list.appendChild(countDiv);
+
+  const typeIcons = { 'Airport Transfer': '✈️', 'City Transfer': '🚗', 'Day Rental': '🚙' };
+
+  filtered.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'car-card';
+    div.dataset.cid = s.id;
+    const basePrice = s.price;
+    const comfortPrice = Math.round(basePrice * 1.5);
+    const luxuryPrice = Math.round(basePrice * 2.5);
+
+    div.innerHTML = `
+      <div class="car-row">
+        <div class="car-icon-box">${typeIcons[s.type] || '🚕'}</div>
+        <div class="car-info">
+          <div class="car-type-label">${s.type}</div>
+          <div class="car-route"><i class="fas fa-map-marker-alt"></i> ${s.from} → ${s.to}</div>
+          <div class="car-meta">
+            <span><i class="fas fa-clock"></i> ${s.duration}</span>
+            <span><i class="fas fa-users"></i> Up to 4 pax</span>
+          </div>
+        </div>
+        <div class="car-price-col">
+          <div class="car-price">US$${basePrice}</div>
+          <div class="car-per">from / per trip</div>
+        </div>
+        <div class="car-action">
+          <button class="select-btn" onclick="toggleCarDetail('${s.id}')">Select <i class="fas fa-chevron-down"></i></button>
+        </div>
+      </div>
+      <div class="car-detail" id="cd-${s.id}">
+        <div class="vehicle-options">
+          <div class="vehicle-card">
+            <h4>Economy</h4>
+            <ul>
+              <li>Sedan (e.g. Toyota Camry)</li>
+              <li>Max 4 passengers</li>
+              <li>2 standard suitcases</li>
+            </ul>
+            <div class="vehicle-note"><i class="fas fa-check-circle"></i> Free cancellation up to 1h before</div>
+            <div class="vehicle-price-row">
+              <span class="vehicle-price">US$${basePrice}</span>
+              <button class="vehicle-book-btn" onclick="bookCar('${s.id}','economy')">Book</button>
+            </div>
+          </div>
+          <div class="vehicle-card">
+            <h4>Comfort</h4>
+            <ul>
+              <li>SUV (e.g. Buick GL8)</li>
+              <li>Max 6 passengers</li>
+              <li>4 standard suitcases</li>
+              <li>Bottled water included</li>
+            </ul>
+            <div class="vehicle-note"><i class="fas fa-check-circle"></i> Free cancellation up to 1h before</div>
+            <div class="vehicle-price-row">
+              <span class="vehicle-price">US$${comfortPrice}</span>
+              <button class="vehicle-book-btn" onclick="bookCar('${s.id}','comfort')">Book</button>
+            </div>
+          </div>
+          <div class="vehicle-card">
+            <h4>Luxury</h4>
+            <ul>
+              <li>Premium (e.g. Mercedes E-Class)</li>
+              <li>Max 3 passengers</li>
+              <li>3 standard suitcases</li>
+              <li>Premium amenities</li>
+            </ul>
+            <div class="vehicle-note"><i class="fas fa-check-circle"></i> Free cancellation up to 2h before</div>
+            <div class="vehicle-price-row">
+              <span class="vehicle-price">US$${luxuryPrice}</span>
+              <button class="vehicle-book-btn" onclick="bookCar('${s.id}','luxury')">Book</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+async function bookCar(carServiceId, vehicleType) {
+  const res = await fetch('/api/book', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      bookingType: 'car',
+      carServiceId,
+      vehicleType: vehicleType || 'economy',
+      date: document.getElementById('car-date').value,
+      pickupTime: document.getElementById('car-time').value,
+      passengers: parseInt(document.getElementById('car-pax').value) || 2,
+      contact: { name: 'James Arthur Miller' }
+    })
+  });
+  const data = await res.json();
+  if (data.success) {
+    window.location.href = `/payment.html?bookingId=${data.booking.id}`;
+  } else {
+    alert('Booking failed: ' + (data.error || 'Unknown error'));
+  }
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#333;}
+a{text-decoration:none;color:#2563eb;}
+.top-nav{background:#2563eb;padding:0 24px;height:48px;display:flex;align-items:center;position:sticky;top:0;z-index:100;}
+.nav-logo{font-size:22px;font-weight:bold;color:#fff;}
+.payment-layout{display:flex;max-width:1050px;margin:24px auto;padding:0 24px;gap:24px;}
+.payment-main{flex:1;min-width:0;}
+.payment-sidebar{width:320px;flex-shrink:0;}
+
+/* Payment Card */
+.payment-card{background:#fff;border-radius:10px;padding:24px;margin-bottom:16px;border:1px solid #e5e7eb;}
+.payment-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.payment-header h2{font-size:18px;font-weight:600;}
+.countdown{font-size:13px;color:#888;}
+.countdown span{font-weight:600;color:#555;}
+
+/* Pay Method */
+.pay-method{border:1px solid #e5e7eb;border-radius:8px;margin-bottom:10px;overflow:hidden;transition:border-color .4s;}
+.pay-method.active{border-color:#2563eb;}
+.method-header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;}
+.method-radio{width:20px;height:20px;border-radius:50%;border:2px solid #d1d5db;flex-shrink:0;position:relative;transition:border-color .4s;}
+.method-radio.checked{border-color:#2563eb;}
+.method-radio.checked::after{content:'';position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:50%;background:#2563eb;}
+.method-label{font-size:15px;font-weight:600;flex:1;}
+.method-sub{font-size:12px;color:#888;display:block;}
+.card-icons{display:flex;gap:4px;}
+.card-brand{padding:2px 6px;border-radius:3px;font-size:10px;font-weight:700;color:#fff;}
+.card-brand.visa{background:#1a1f71;}
+.card-brand.mc{background:#eb001b;}
+.card-brand.jcb{background:#0e4c96;}
+.card-brand.disc{background:#ff6600;}
+.card-brand.amex{background:#2e77bc;}
+.method-brand-icon{font-size:24px;color:#333;}
+
+/* Card Form */
+.method-body{padding:0 16px 16px;display:block;}
+.form-field{margin-bottom:14px;}
+.form-field label{display:block;font-size:12px;color:#888;margin-bottom:4px;}
+.form-field input,.form-field select{width:100%;border:1px solid #d1d5db;border-radius:6px;padding:12px 14px;font-size:15px;outline:none;transition:border-color .4s;}
+.form-field input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.card-input-row{position:relative;}
+.card-input-row input{padding-left:40px;}
+.card-input-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#aaa;font-size:16px;}
+.form-row-half{display:flex;gap:12px;}
+.form-row-half .form-field{flex:1;}
+.cvv-row{position:relative;}
+.cvv-row input{width:100%;padding-right:40px;}
+.cvv-icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#2563eb;font-size:16px;}
+
+/* Gift Card */
+.gift-card-section{background:#fff;border-radius:10px;padding:20px 24px;margin-bottom:16px;border:1px solid #e5e7eb;}
+.gift-card-section h3{font-size:16px;font-weight:600;margin-bottom:12px;}
+.gift-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px;}
+.gift-row input{width:18px;height:18px;cursor:pointer;}
+.gift-row label{font-size:14px;font-weight:500;flex:1;cursor:pointer;}
+.gift-icon{font-size:18px;}
+
+/* Pay Button */
+.pay-btn{width:100%;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border:none;padding:16px;border-radius:8px;font-size:17px;font-weight:600;cursor:pointer;margin-bottom:40px;transition:opacity .4s;}
+.pay-btn:hover{opacity:.9;}
+
+/* Sidebar Summary */
+.summary-card{background:#fff;border-radius:10px;padding:18px;border:1px solid #e5e7eb;}
+.summary-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.summary-header h4{font-size:14px;font-weight:600;}
+.details-link{color:#2563eb;font-size:13px;}
+.route-line-text{font-size:14px;font-weight:600;margin-bottom:8px;}
+.arrow{margin:0 6px;color:#888;}
+.sum-detail{font-size:12px;color:#555;line-height:1.7;margin-bottom:12px;}
+.sum-price-section{border-top:1px solid #eee;padding-top:12px;}
+.sum-price-section h4{font-size:13px;font-weight:600;margin-bottom:8px;}
+.sum-price-line{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;}
+.foreign-note{font-size:11px;color:#2563eb;margin:4px 0 8px;}
+.sum-total-line{display:flex;justify-content:space-between;font-size:17px;font-weight:700;padding-top:8px;border-top:1px solid #eee;margin-top:4px;}
