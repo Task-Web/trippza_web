@@ -5,6 +5,90 @@ import { stateStore } from "@/lib/state-store";
 
 type AnyRecord = Record<string, any>;
 
+const INTERNAL_FIELDS = new Set([
+  "data",
+  "meta",
+  "note",
+  "state",
+  "__runtime",
+  "developer_tools_open",
+  "evaluator_flag",
+  "evaluator_flags",
+  "evaluator_marker",
+  "task052",
+]);
+
+const isRecord = (value: unknown): value is AnyRecord =>
+  Boolean(value && typeof value === "object" && !Array.isArray(value));
+
+const hasOnlyKeys = (value: AnyRecord, allowed: readonly string[]) =>
+  Object.keys(value).every((key) => allowed.includes(key));
+
+const containsInternalField = (value: unknown): boolean => {
+  if (Array.isArray(value)) return value.some(containsInternalField);
+  if (!isRecord(value)) return false;
+  return Object.entries(value).some(
+    ([key, child]) => INTERNAL_FIELDS.has(key) || containsInternalField(child),
+  );
+};
+
+const isOptionalString = (value: unknown) => value === undefined || value === null || typeof value === "string";
+
+const isPassengerProfile = (value: unknown): value is AnyRecord =>
+  isRecord(value)
+  && hasOnlyKeys(value, ["firstName", "lastName", "idType", "idNumber", "country", "expiry", "dob"])
+  && !containsInternalField(value)
+  && typeof value.firstName === "string" && value.firstName.trim().length > 0
+  && typeof value.idNumber === "string" && value.idNumber.trim().length > 0
+  && ["lastName", "idType", "country", "expiry", "dob"].every((key) => isOptionalString(value[key]));
+
+const isBookingPassenger = (value: unknown): value is AnyRecord =>
+  isRecord(value)
+  && hasOnlyKeys(value, ["firstName", "lastName", "idType", "idNumber"])
+  && !containsInternalField(value)
+  && typeof value.firstName === "string" && value.firstName.trim().length > 0
+  && typeof value.idNumber === "string" && value.idNumber.trim().length > 0
+  && isOptionalString(value.lastName)
+  && isOptionalString(value.idType);
+
+const isBookingInput = (value: unknown): value is AnyRecord => {
+  if (!isRecord(value)
+    || !hasOnlyKeys(value, [
+      "bookingType", "trainId", "from", "to", "date", "seatType", "clientTicketVersion",
+      "seatPreferences", "passengers", "contact", "promoCode", "services",
+    ])
+    || containsInternalField(value)) return false;
+  if (!["trainId", "from", "to", "seatType"].every((key) => typeof value[key] === "string" && value[key].length > 0)) return false;
+  if (!isOptionalString(value.date) || !isOptionalString(value.promoCode)) return false;
+  if (value.clientTicketVersion !== undefined && value.clientTicketVersion !== null && typeof value.clientTicketVersion !== "number") return false;
+  if (!Array.isArray(value.passengers) || value.passengers.length === 0 || !value.passengers.every(isBookingPassenger)) return false;
+  if (value.seatPreferences !== undefined
+    && (!Array.isArray(value.seatPreferences) || !value.seatPreferences.every((item) => typeof item === "string"))) return false;
+  if (!isRecord(value.contact)
+    || !hasOnlyKeys(value.contact, ["name", "email", "phone", "phoneCode"])
+    || typeof value.contact.name !== "string"
+    || typeof value.contact.email !== "string"
+    || !isOptionalString(value.contact.phone)
+    || !isOptionalString(value.contact.phoneCode)) return false;
+  return isRecord(value.services)
+    && hasOnlyKeys(value.services, ["worryFree", "priorityBoarding"])
+    && ["worryFree", "priorityBoarding"].every((key) => value.services[key] === undefined || typeof value.services[key] === "boolean");
+};
+
+const isPaymentInput = (value: unknown): value is AnyRecord => {
+  if (!isRecord(value)
+    || !hasOnlyKeys(value, ["bookingId", "paymentMethod", "cardInfo", "linkedBookingId"])
+    || containsInternalField(value)
+    || typeof value.bookingId !== "string"
+    || typeof value.paymentMethod !== "string"
+    || !isOptionalString(value.linkedBookingId)) return false;
+  return value.cardInfo === null || (
+    isRecord(value.cardInfo)
+    && hasOnlyKeys(value.cardInfo, ["cardNumber", "cardName", "name", "expiry", "cvv"])
+    && Object.values(value.cardInfo).every((item) => typeof item === "string")
+  );
+};
+
 const LOCK_TIMEOUT_MS = 5 * 60 * 1000;
 
 function runtime(data: AnyRecord): AnyRecord {
@@ -347,7 +431,9 @@ export async function handleTrippzaApi(request: NextRequest, parts: string[]) {
 
   if (method === "GET" && path === "passengers") return json(data.user.passengers || [], userId);
   if (method === "POST" && path === "passengers") {
-    const passenger = await request.json();
+    let passenger: unknown;
+    try { passenger = await request.json(); } catch { return json({ error: "Invalid JSON body" }, userId, 400); }
+    if (!isPassengerProfile(passenger)) return json({ error: "Invalid passenger fields" }, userId, 422);
     const list = data.user.passengers || [];
     const idx = list.findIndex((item: AnyRecord) => item.idNumber === passenger.idNumber);
     if (idx >= 0) list[idx] = { ...list[idx], ...passenger };
@@ -383,9 +469,12 @@ export async function handleTrippzaApi(request: NextRequest, parts: string[]) {
   }
 
   if (method === "POST" && path === "book") {
-    const body = await request.json();
-    const bookingType = body.bookingType || "train";
-    if (bookingType !== "train") return json({ error: "Unsupported booking type" }, userId, 400);
+    let body: unknown;
+    try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, userId, 400); }
+    if (isRecord(body) && body.bookingType !== undefined && body.bookingType !== "train") {
+      return json({ error: "Unsupported booking type" }, userId, 400);
+    }
+    if (!isBookingInput(body)) return json({ error: "Invalid booking fields" }, userId, 422);
     const { trainId, from, to, date, seatType, passengers, contact, promoCode, services, clientTicketVersion, seatPreferences } = body;
     if (!trainId || !from || !to || !seatType || !Array.isArray(passengers) || passengers.length === 0) return json({ error: "Missing required fields" }, userId, 400);
     const rt = runtime(data);
@@ -466,7 +555,10 @@ export async function handleTrippzaApi(request: NextRequest, parts: string[]) {
   }
 
   if (method === "POST" && path === "pay") {
-    const { bookingId, paymentMethod, cardInfo, linkedBookingId } = await request.json();
+    let body: unknown;
+    try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, userId, 400); }
+    if (!isPaymentInput(body)) return json({ error: "Invalid payment fields" }, userId, 422);
+    const { bookingId, paymentMethod, cardInfo, linkedBookingId } = body;
     const booking = (data.bookings || []).find((item: AnyRecord) => item.id === bookingId);
     if (!booking) return json({ error: "Booking not found" }, userId, 404);
     if (booking.status === "expired") return json({ error: "expired", message: "Payment timeout. Your seat reservation has expired. Please search again." }, userId, 410);
@@ -495,7 +587,12 @@ export async function handleTrippzaApi(request: NextRequest, parts: string[]) {
   }
 
   if (method === "POST" && path === "refund") {
-    const { bookingId } = await request.json();
+    let body: unknown;
+    try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, userId, 400); }
+    if (!isRecord(body) || !hasOnlyKeys(body, ["bookingId"]) || containsInternalField(body) || typeof body.bookingId !== "string") {
+      return json({ error: "Invalid refund fields" }, userId, 422);
+    }
+    const { bookingId } = body;
     const booking = (data.bookings || []).find((item: AnyRecord) => item.id === bookingId);
     if (!booking) return json({ error: "Booking not found" }, userId, 404);
     booking.status = "refunded";
